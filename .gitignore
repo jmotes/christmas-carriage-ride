@@ -1,0 +1,6 @@
+# 740 MB of original downloads. ASSETS.md lists where each one came from.
+assets-raw/
+# Baked by the tools but never loaded by the page.
+site/assets/prop/*_glass_*
+.DS_Store
+__pycache__/

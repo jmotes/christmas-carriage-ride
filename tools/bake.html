@@ -1,0 +1,8 @@
+<!DOCTYPE html><meta charset="utf-8"><title>bake</title><body style="margin:0;background:#777"><canvas id="c"></canvas>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
+<script type="module">
+import * as THREE from 'three'; import {FBXLoader} from 'three/addons/loaders/FBXLoader.js'; import {TGALoader} from 'three/addons/loaders/TGALoader.js'; import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js'; import {GLTFExporter} from 'three/addons/exporters/GLTFExporter.js';
+const R='/assets-raw/', man=new THREE.LoadingManager(); man.setURLModifier(u=>/\.(tga|png|jpg|psd|tif)$/i.test(u)&&u.includes('Export')?'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==':u);
+window.THREE=THREE; window.B={ fbx:u=>new FBXLoader(man).loadAsync(R+u), tga:u=>new TGALoader().loadAsync(R+u), gltf:u=>new GLTFLoader().loadAsync(R+u), GLTFExporter,
+ put:(p,b)=>fetch('/site/assets/'+p,{method:'PUT',body:b}).then(r=>r.status) }; window.bake=await import("/tools/bake.js"); window.ready=1;
+</script>
