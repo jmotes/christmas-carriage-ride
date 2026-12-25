@@ -189,6 +189,7 @@ button.plain:hover {
 }
 
 #bar {
+  position: relative;
   width: min(320px, 70vw);
   height: 3px;
   background: #f8f3ea33;
@@ -199,9 +200,33 @@ button.plain:hover {
 #bar i {
   display: block;
   height: 100%;
-  width: 0;
   background: #f0b35f;
-  transition: width 0.3s;
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.4s ease-out;
+}
+
+/* A glint that keeps moving even while the page is busy, because browsers animate transforms on their own */
+
+#bar::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, #fff0, #fffc, #fff0) no-repeat 0 0 / 35% 100%;
+  animation: glint 1.6s linear infinite;
+}
+
+#bar.off::after {
+  animation: none;
+}
+
+@keyframes glint {
+  from {
+    transform: translateX(-35%);
+  }
+  to {
+    transform: translateX(100%);
+  }
 }
 
 /* View and sound buttons, top right */

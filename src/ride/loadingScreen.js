@@ -1,7 +1,8 @@
 import { loading } from '../core/assets.js';
 import { page } from './page.js';
 
-const FILE_COUNT = 107; // how many files the ride loads, roughly
+const FILE_COUNT = 107; // how many files the ride loads
+const FILES_SHARE = 0.6; // how much of the bar the files fill; preparing the scene fills the rest
 
 /**
  * Tells the visitor why the ride cannot start.
@@ -22,12 +23,22 @@ export function showLoadingProgress() {
       showLoadingError('Could not load. Refresh to retry');
     }
   });
-  let progress = 0;
-  loading.onProgress = () => {
-    // Never moves backward, and stops just short of full until the first picture is drawn
-    progress = Math.max(progress, Math.min(0.97, loading.done / FILE_COUNT));
-    page.loadingFill.style.width = progress * 100 + '%';
-  };
+  loading.onProgress = () => fillBar(FILES_SHARE * Math.min(1, loading.done / FILE_COUNT));
+}
+
+/**
+ * Fills the rest of the bar once the files are in. `share` is how much of the preparing is done, 0 to 1.
+ */
+export function showPreparing(share) {
+  fillBar(FILES_SHARE + (1 - FILES_SHARE) * share);
+}
+
+let filled = 0;
+
+function fillBar(share) {
+  // Never moves backward
+  filled = Math.max(filled, share);
+  page.loadingFill.style.transform = `scaleX(${filled})`;
 }
 
 /**
@@ -35,7 +46,7 @@ export function showLoadingProgress() {
  */
 export function showReady() {
   isReady = true;
-  page.loadingFill.style.width = '100%';
+  fillBar(1);
   page.beginButton.disabled = false;
   page.beginButton.textContent = 'Take the reins';
   setTimeout(() => page.loadingBar.classList.add('off'), 300);

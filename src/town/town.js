@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { setSeed } from '../core/random.js';
+import { letPageDraw } from '../core/wait.js';
 import { buildCountry } from '../country/country.js';
 import { addSmoke } from '../effects/smoke.js';
 import { addSnowfall } from '../effects/snowfall.js';
@@ -33,7 +34,9 @@ export async function buildTown(scene) {
 
   addGround(scene);
   addCurbs(kit);
+  await letPageDraw();
   addShopRows(kit);
+  await letPageDraw();
   addHangingSigns(kit);
   for (const [x, z] of LAMP_POSITIONS) {
     kit.lampPost(x, z);
@@ -43,14 +46,18 @@ export async function buildTown(scene) {
   addPavementProps(kit);
   addChestnutCart(kit);
   addSquare(kit);
+  await letPageDraw();
   const woods = buildCountry(kit);
+  await letPageDraw();
   addTownHall(kit);
 
   // Everything is collected: turn it into meshes.
   const town = new THREE.Group();
   scene.add(town);
   const buildings = buildStretches(town, batches);
+  await letPageDraw();
   const boughs = kit.greenery.buildInStretches(scene);
+  await letPageDraw();
   kit.bulbs.build(scene);
   const models = await addModels(scene, propPlacements);
   addSmoke(scene, kit.smokeSources);

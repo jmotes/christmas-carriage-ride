@@ -1,12 +1,14 @@
 import * as THREE from 'three';
+import { letPageDraw } from '../core/wait.js';
 import { captureReflections } from '../scene/captureReflections.js';
 
 const WOODS_START_Z = -76;
 
 /**
  * What windows, brass and ice reflect: one look around from the middle of town, and one from the woods.
+ * `prepareShaders` runs before each, because the first makes everything that shines need new shaders.
  */
-export function createReflections({
+export async function createReflections({
   renderer,
   scene,
   sky,
@@ -16,6 +18,7 @@ export function createReflections({
   carriage,
   townsfolk,
   lampLight,
+  prepareShaders,
 }) {
   // Whatever moves would leave a frozen copy of itself in the reflections
   const movingThings = [
@@ -35,10 +38,14 @@ export function createReflections({
     return captureReflections(renderer, scene, movingThings, new THREE.Vector3(x, y, z), size);
   }
 
+  await prepareShaders();
   const showTown = capture(0, 3.2, -8, 512);
+  await letPageDraw();
   // The woods are captured with the town's reflections in place
   showTown();
+  await prepareShaders();
   const showWoods = capture(12, 4.2, -122, 256);
+  await letPageDraw();
 
   let isInWoods = null;
 

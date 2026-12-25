@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { wait } from './wait.js';
 
 const ASSET_ROOT = 'assets/';
 const MAX_TRIES = 4;
@@ -50,6 +51,8 @@ function fillFromImage(texture, path) {
 
 const textureCache = {};
 
+export const loadedTextures = () => Object.values(textureCache);
+
 /**
  * Starts loading a texture and returns it at once; the picture appears in it later.
  * `repeat` is how many meters one copy of the picture covers, 0 to leave the uv scale alone.
@@ -73,8 +76,6 @@ export function loadTexture(path, { srgb = true, repeat = 0, clampEdge = false }
   loading.jobs.push(fillFromImage(texture, path));
   return texture;
 }
-
-const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
 const fetchJson = (path, failures = 0) =>
   fetch(ASSET_ROOT + path)

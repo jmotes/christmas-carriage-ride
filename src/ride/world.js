@@ -9,6 +9,7 @@ import {
 import { loadJson, loading } from '../core/assets.js';
 import { IS_LITE } from '../core/device.js';
 import { setLightGrid } from '../core/uniforms.js';
+import { letPageDraw, wait } from '../core/wait.js';
 import { makeMoon, makeSky } from '../scene/sky.js';
 import { CHOIR, buildTown, groundHeight } from '../town/town.js';
 
@@ -16,11 +17,6 @@ const SIGN_FONT = '62px "Goudy Bookletter 1911"';
 const FONT_TIMEOUT = 2500; // milliseconds
 const LITE_SNOWFLAKES = 3500;
 const HORSE_BREATH_STRENGTH = 2.2;
-
-const wait = (milliseconds) => new Promise((resolve) => setTimeout(resolve, milliseconds));
-
-// Lets the page draw its loading bar between two heavy steps
-const letPageDraw = () => wait(16);
 
 /**
  * Waits for the font painted onto the shop signs, but not for long: a substitute beats a stalled page.
