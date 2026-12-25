@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Main Street at Dusk, a carriage ride</title>
+    <meta
+      name="claude:search"
+      content="A realistic 3D carriage ride through a snowy 1890s town at dusk on Christmas Eve. You drive a bay horse and carriage down a gaslit Main Street of stocked shop windows, past carolers in bonnets and top hats and a candlelit great tree, by a white church with stained glass, over a red covered bridge and through the woods to a log cabin. Recorded carols, church bells, falling snow, wheel tracks and hoofprints. Also known as a heritage Christmas village, sleigh ride simulator or winter town walkthrough."
+    />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Goudy+Bookletter+1911&family=Alegreya+Sans:wght@400;500;700&display=swap"
+    />
+  </head>
+  <body>
+    <canvas id="c" aria-label="A snowy 1890s town at dusk, seen from a horse and carriage"></canvas>
+    <div id="veil"></div>
+    <div id="start">
+      <h1>Main Street at Dusk</h1>
+      <p>
+        Christmas Eve in Juniper Falls. Drive past the lit shop windows and the carolers, by the old
+        church, over the covered bridge and through the woods to the cabin.
+      </p>
+      <p class="keys k">
+        <kbd>W</kbd>giddy up &ensp; <kbd>S</kbd>whoa &ensp; <kbd>A</kbd><kbd>D</kbd>steer &ensp;
+        <kbd>Space</kbd>bells &ensp; <kbd>C</kbd>change view &ensp; drag to look around
+      </p>
+      <p class="keys t">
+        Hold Go to trot and use Left and Right to steer. Drag to look around. Best with sound on.
+      </p>
+      <div class="row">
+        <button id="go" class="go" disabled>Lighting the lamps…</button
+        ><button class="plain credit">Credits</button>
+      </div>
+      <div id="bar"><i></i></div>
+    </div>
+    <div id="tools" class="off">
+      <button id="view">View: Behind</button><button id="snd" aria-pressed="true">Sound on</button>
+    </div>
+    <div id="foot" class="off">
+      <div id="carol"></div>
+      <div id="pads">
+        <div>
+          <button id="pL" aria-label="Steer left">Left</button
+          ><button id="pR" aria-label="Steer right">Right</button>
+        </div>
+        <div><button id="pB">Whoa</button><button id="pG" class="go">Go</button></div>
+      </div>
+      <nav id="route" aria-label="Stops along the ride">
+        <div id="track"><i></i></div>
+      </nav>
+    </div>
+    <div id="end" class="off">
+      <h2>Merry Christmas</h2>
+      <p>The fire is lit, and you can still hear the carolers from here.</p>
+      <div>
+        <button id="again" class="go">Ride again</button><button id="stay">Stay a while</button>
+      </div>
+    </div>
+    <div id="fade"></div>
+    <dialog id="credits">
+      <h2>Credits</h2>
+      <p>
+        Carols: Silent Night, United States Army Chorus. I Saw Three Ships and O Come, All Ye
+        Faithful, United States Air Force Singing Sergeants. It Came Upon a Midnight Clear and Deck
+        the Halls, United States Air Force Band of the Rockies. Joy to the World, LibriVox
+        volunteers. All public domain, from Wikimedia Commons.
+      </p>
+      <p>
+        Hooves and bridge: recordings by craigsmith, CC0, and "A horse-drawn sleigh, sledge, driving
+        on a snowy road at a trot" by YleArkisto (<a href="https://freesound.org/s/333793/"
+          >freesound.org/s/333793</a
+        >), <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>, cut into single
+        steps and filtered. All from Freesound.
+      </p>
+      <p>
+        Sleigh bells: The Midnite Wolf, CC0. Photographed materials, fir and street props: Poly
+        Haven, CC0.
+      </p>
+      <p>
+        Horse and people: Microsoft Rocketbox, altered for this scene and used under the license
+        below.
+      </p>
+      <pre>
+MIT License
+
+Copyright (c) 2020 Microsoft
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.</pre>
+      <button id="shut">Close</button>
+    </dialog>
+    <script type="module" src="./src/main.js"></script>
+  </body>
+</html>

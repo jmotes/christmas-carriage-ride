@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Bake the light</title>
+    <!-- The scene loads its files from assets/, next to the ride's own page -->
+    <base href="/" />
+    <link rel="stylesheet" href="/tools/page.css" />
+  </head>
+  <body>
+    <h1>Bake the light</h1>
+    <p>
+      Works out how lamplight, moonlight and snow light spread through the scene, and overwrites
+      <code>public/assets/light.json</code>. Run it after moving buildings, lamps or trees.
+    </p>
+    <button id="bake" disabled>Bake</button>
+    <pre id="log">Building the scene…</pre>
+    <script type="module" src="/tools/light/main.js"></script>
+  </body>
+</html>

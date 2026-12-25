@@ -1,0 +1,6 @@
+dist/
+public/
+assets-raw/
+licenses/
+package-lock.json
+ASSETS.md

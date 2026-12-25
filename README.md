@@ -4,50 +4,66 @@ A 3D horse-and-carriage ride through a snowy 1890s town on Christmas Eve: past t
 
 **Play it:** https://claude.ai/artifact/STDfJft4NooTGWpnFjgdXS
 
+| Key   | Action          |
+| ----- | --------------- |
+| W / S | Giddy up / whoa |
+| A / D | Steer           |
+| Space | Bells           |
+| C     | Change view     |
+| Drag  | Look around     |
+
 ## Run it locally
 
-There is nothing to install or build. You need Python 3 and an internet connection, because three.js loads from a CDN.
+You need Node 22 (`.nvmrc` has the version).
 
 ```bash
-python3 tools/serve.py
+npm install
+npm run dev
 ```
 
-Then open http://localhost:8123/site/
+Then open the address it prints. The page reloads when you save a file.
 
-| Key | Action |
-|---|---|
-| W / S | Giddy up / whoa |
-| A / D | Steer |
-| Space | Bells |
-| C | Change view |
-| Drag | Look around |
+## Build and publish
+
+```bash
+npm run build
+```
+
+This writes the optimized page to `dist/`. It is plain static files with relative paths, so any static host can serve it from any folder. `npm run preview` shows the built version locally.
+
+Pushing to this repo does not update the link above.
 
 ## What's where
 
-| Path | What it holds |
-|---|---|
-| `site/` | Everything the page needs |
-| `site/index.html` | Start screen, controls and credits |
-| `site/ride.js` | Driving, camera and the main loop |
-| `site/street.js` | The town |
-| `site/country.js` | Bridge, woods and cabin |
-| `site/actors.js` | Horse, carriage and people |
-| `site/gait.js` | How the horse's legs move at each speed |
-| `site/audio.js` | Carols, bells and hoofbeats |
-| `site/scene.js` | Sky, moon, baked light and final image finish |
-| `site/kit.js` | Shared materials and shape builders |
-| `site/dev.html` | Development page that bakes the lighting into `light.json` |
-| `tools/` | Local server and the scripts that prepare the assets |
-| `licenses/` | License notices that must travel with the assets |
-| `v1-original/` | The first version |
+| Path                                         | What it holds                                                                   |
+| -------------------------------------------- | ------------------------------------------------------------------------------- |
+| `index.html`                                 | Start screen, controls and credits                                              |
+| `src/main.js`                                | Loads everything and starts the ride                                            |
+| `src/ride/`                                  | Driving, cameras, tracks in the snow, controls and the frame loop               |
+| `src/town/`                                  | Main Street: the ground, shops, lamps and the square                            |
+| `src/country/`                               | Church, covered bridge, woods and cabin                                         |
+| `src/actors/`                                | Horse, carriage and people, and how the horse's legs move                       |
+| `src/audio/`                                 | Carols, bells and hoofbeats                                                     |
+| `src/scene/`                                 | Sky, moon, baked light, reflections and the final image finish                  |
+| `src/materials/`                             | Surfaces: snow, brick, wood and lit windows                                     |
+| `src/geometry/`, `src/effects/`, `src/core/` | Shape builders, snowfall and smoke, and shared helpers                          |
+| `public/assets/`                             | Models, textures, sounds and the baked light, copied into the build as they are |
+| `tools/`                                     | Development pages, listed below                                                 |
+| `licenses/`                                  | License notices that must travel with the assets                                |
 
-## Publishing
+`npm run lint` checks the code and `npm run format` formats it. Add `?lite` to the address to see the lighter version that phones get.
 
-`site/` is plain static files with relative paths, so any static host can serve it. Leave out `dev.html`, which is only for development. Pushing to this repo does not update the link above.
+## Development pages
 
-## Rebuilding the assets
+Run `npm run dev`, then open these under the address it prints. They save straight into `public/assets/`.
 
-The scripts in `tools/` read the original downloads from `assets-raw/`, which is not committed because of its size. To rebuild, download the files listed in [ASSETS.md](ASSETS.md) into that folder first. You don't need them to run or edit the ride.
+| Page                 | What it does                                                                                     |
+| -------------------- | ------------------------------------------------------------------------------------------------ |
+| `/tools/light.html`  | Recalculates how light spreads through the scene. Run it after moving buildings, lamps or trees. |
+| `/tools/gait.html`   | Shows one stride of the horse from the side and measures foot slip. Saves nothing.               |
+| `/tools/assets.html` | Rebuilds the models, textures and sounds from the original downloads                             |
+
+The original downloads go in `assets-raw/`, which is not committed because of its size. [ASSETS.md](ASSETS.md) lists every file and where to get it. You only need them to rebuild the assets, not to run or change the ride.
 
 ## Credits
 

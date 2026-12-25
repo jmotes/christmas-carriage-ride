@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Check the horse's gait</title>
+    <!-- The scene loads its files from assets/, next to the ride's own page -->
+    <base href="/" />
+    <link rel="stylesheet" href="/tools/page.css" />
+  </head>
+  <body>
+    <h1>Check the horse's gait</h1>
+    <p>One stride from the side, then how well the feet behave at each speed.</p>
+    <label
+      >Speed <input id="speed" type="range" min="0.5" max="4.4" step="0.1" value="3.4"
+    /></label>
+    <output id="speed-label"></output>
+    <canvas id="film"></canvas>
+    <table>
+      <thead>
+        <tr>
+          <th>Speed (m/s)</th>
+          <th>Most a planted foot slips (m/s)</th>
+          <th>Order the feet land in</th>
+        </tr>
+      </thead>
+      <tbody id="results"></tbody>
+    </table>
+    <script type="module" src="/tools/gait/main.js"></script>
+  </body>
+</html>

@@ -1,6 +1,6 @@
 # Assets: sources and licenses
 
-Original downloads total 741 MB and are kept in `assets-raw/`, which is not committed. The File column is the path inside that folder. The scripts in `tools/` turn them into the small files in `site/assets/`.
+Original downloads total 741 MB and are kept in `assets-raw/`, which is not committed. The File column is the path inside that folder. The scripts in `tools/` turn them into the small files in `public/assets/`.
 
 ## Poly Haven: materials, props, trees, sky
 
@@ -183,7 +183,7 @@ License: Carol recordings: tagged public domain. Sleigh bells: CC0. 5 files, 16.
 
 ## Freesound: hooves and bridge
 
-By craigsmith unless named. Preview MP3s. `tools/hooves.js` cuts them into `site/assets/sound/hoof_*.wav` and `bridge_wheels.wav`.
+By craigsmith unless named. Preview MP3s. `tools/assets/hoofbeats.js` cuts them into `public/assets/sound/hoof_*.wav` and `bridge_wheels.wav`.
 
 | File | Recording | License | Source |
 |---|---|---|---|

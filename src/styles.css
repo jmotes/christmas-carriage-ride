@@ -1,0 +1,424 @@
+/* Base */
+
+:root {
+  color-scheme: dark;
+  --snow: #f8f3ea;
+  --berry: #a51f30;
+  --spruce: #152a26;
+}
+
+* {
+  box-sizing: border-box;
+  min-width: 0;
+}
+
+html,
+body {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  background: #0c1322;
+  color: var(--snow);
+  font:
+    17px/1.5 'Alegreya Sans',
+    Candara,
+    sans-serif;
+  overflow: hidden;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+#c {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  touch-action: none;
+  cursor: grab;
+}
+
+#c:active {
+  cursor: grabbing;
+}
+
+h1,
+h2 {
+  font:
+    400 clamp(38px, 7vw, 68px)/1.02 'Goudy Bookletter 1911',
+    'Goudy Old Style',
+    Georgia,
+    serif;
+  margin: 0;
+  text-wrap: balance;
+}
+
+kbd {
+  font:
+    700 14px 'Alegreya Sans',
+    sans-serif;
+  background: #f8f3ea;
+  color: #1b2b33;
+  border-radius: 4px;
+  padding: 2px 7px;
+  margin-right: 2px;
+}
+
+/* Buttons */
+
+button {
+  font:
+    700 17px/1 'Alegreya Sans',
+    Candara,
+    sans-serif;
+  color: var(--snow);
+  border: 0;
+  border-radius: 6px;
+  min-height: 46px;
+  padding: 0 20px;
+  background: var(--spruce);
+  cursor: pointer;
+}
+
+button:hover {
+  background: #1d463f;
+}
+
+button:focus-visible {
+  outline: 3px solid #ffd98a;
+  outline-offset: 3px;
+}
+
+button:disabled {
+  opacity: 0.75;
+  cursor: progress;
+}
+
+button.go {
+  background: var(--berry);
+  font-size: 20px;
+  min-height: 56px;
+  padding: 0 30px;
+}
+
+button.go:hover {
+  background: #c02a3d;
+}
+
+button.plain {
+  background: none;
+  padding: 0 12px;
+  font-weight: 500;
+  font-size: 16px;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+button.plain:hover {
+  background: #ffffff14;
+}
+
+/* Hides a panel, then takes it out of reach once it has faded */
+
+.off {
+  opacity: 0 !important;
+  pointer-events: none !important;
+  visibility: hidden;
+  transition:
+    opacity 0.6s,
+    visibility 0s 0.6s !important;
+}
+
+/* Covers the picture: the veil while loading, the fade between stops */
+
+#veil {
+  position: fixed;
+  inset: 0;
+  background: radial-gradient(120% 90% at 60% 100%, #33251f 0, #141a2b 48%, #0a0f1c 100%);
+  transition: opacity 1.6s;
+}
+
+#fade {
+  position: fixed;
+  inset: 0;
+  background: #0e1830;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.35s;
+}
+
+/* Start screen */
+
+#start {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  align-items: flex-start;
+  gap: 14px;
+  padding: clamp(20px, 5vw, 64px);
+  background: linear-gradient(0deg, #0b1422e0, #0b142288 26%, #0b142200 52%);
+  pointer-events: none;
+  transition: opacity 0.8s;
+}
+
+#start > * {
+  pointer-events: auto;
+}
+
+#start p {
+  margin: 0;
+  text-shadow: 0 1px 6px #0b1422;
+  max-width: 33em;
+  font-size: 19px;
+}
+
+#start .keys {
+  font-size: 16px;
+  opacity: 0.9;
+}
+
+.row {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+#bar {
+  width: min(320px, 70vw);
+  height: 3px;
+  background: #f8f3ea33;
+  border-radius: 2px;
+  overflow: hidden;
+}
+
+#bar i {
+  display: block;
+  height: 100%;
+  width: 0;
+  background: #f0b35f;
+  transition: width 0.3s;
+}
+
+/* View and sound buttons, top right */
+
+#tools {
+  position: fixed;
+  top: 14px;
+  right: 14px;
+  display: flex;
+  gap: 8px;
+}
+
+#tools button {
+  background: #12302cd9;
+  padding: 0 14px;
+  min-height: 44px;
+  font-size: 16px;
+}
+
+/* Foot of the page: carol title, touch pads and stops */
+
+#foot {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  padding: 0 16px 14px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  pointer-events: none;
+}
+
+#carol {
+  font:
+    400 clamp(20px, 2.6vw, 27px)/1.2 'Goudy Bookletter 1911',
+    'Goudy Old Style',
+    Georgia,
+    serif;
+  text-align: center;
+  text-shadow:
+    0 1px 3px #0b1524,
+    0 0 18px #0b1524;
+  opacity: 0;
+  transition: opacity 1.2s;
+  text-wrap: balance;
+}
+
+#route {
+  position: relative;
+  width: min(720px, 100%);
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  background: #12302ce0;
+  border-radius: 8px;
+  padding: 4px 4px 2px;
+  pointer-events: auto;
+}
+
+#route button {
+  background: none;
+  font-weight: 500;
+  font-size: 15px;
+  line-height: 1.1;
+  padding: 15px 2px 6px;
+  min-height: 48px;
+}
+
+#route button:hover {
+  background: #ffffff14;
+}
+
+#route button[aria-current] {
+  color: #ffe3a6;
+  font-weight: 700;
+}
+
+#track {
+  position: absolute;
+  left: 8.333%;
+  right: 8.333%;
+  top: 11px;
+  height: 2px;
+  background: #f8f3ea55;
+}
+
+#track i {
+  position: absolute;
+  top: -4px;
+  width: 10px;
+  height: 10px;
+  margin-left: -5px;
+  border-radius: 50%;
+  background: #e33a4d;
+  box-shadow: 0 0 0 2px var(--snow);
+}
+
+#pads {
+  display: none;
+  width: 100%;
+  justify-content: space-between;
+  align-items: flex-end;
+}
+
+#pads div {
+  display: flex;
+  gap: 10px;
+  pointer-events: auto;
+}
+
+#pads button {
+  width: 68px;
+  height: 68px;
+  border-radius: 50%;
+  padding: 0;
+  background: #12302cc7;
+  font-size: 16px;
+  touch-action: none;
+}
+
+#pads .go {
+  background: #a51f30d9;
+  font-size: 16px;
+}
+
+/* Closing message */
+
+#end {
+  position: fixed;
+  inset: auto 0 0 0;
+  padding: clamp(20px, 5vw, 56px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 12px;
+  background: linear-gradient(0deg, #0b1a26f2, #0b1a26b0 60%, #0b1a2600);
+}
+
+#end p {
+  margin: 0;
+  font-size: 19px;
+  max-width: 32em;
+}
+
+#end div {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+/* Credits */
+
+dialog {
+  border: 0;
+  border-radius: 10px;
+  background: #13201f;
+  color: var(--snow);
+  max-width: min(640px, 92vw);
+  max-height: 84vh;
+  padding: 26px;
+  overflow: auto;
+  user-select: text;
+  -webkit-user-select: text;
+}
+
+dialog::backdrop {
+  background: #070b14b0;
+}
+
+dialog h2 {
+  font-size: 32px;
+  margin-bottom: 10px;
+}
+
+dialog p {
+  margin: 0 0 12px;
+}
+
+dialog pre {
+  white-space: pre-wrap;
+  font:
+    13px/1.45 ui-monospace,
+    Menlo,
+    monospace;
+  opacity: 0.85;
+}
+
+/* Touch pads and their instructions on touch screens, keys elsewhere */
+
+@media (pointer: coarse) {
+  #pads.play {
+    display: flex;
+  }
+  .keys.k {
+    display: none;
+  }
+}
+
+@media (pointer: fine) {
+  .keys.t {
+    display: none;
+  }
+}
+
+/* Small screens */
+
+@media (max-width: 560px) {
+  #route button {
+    font-size: 13px;
+  }
+  #tools button {
+    padding: 0 11px;
+  }
+  #start p {
+    font-size: 17px;
+  }
+}

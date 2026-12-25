@@ -1,0 +1,27 @@
+{
+  "name": "christmas-carriage-ride",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "A 3D horse-and-carriage ride through a snowy 1890s town on Christmas Eve.",
+  "engines": {
+    "node": "^20.19.0 || >=22.13.0"
+  },
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "lint": "eslint .",
+    "format": "prettier --write ."
+  },
+  "dependencies": {
+    "three": "0.170.0"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "eslint": "^10.17.0",
+    "globals": "^17.15.1",
+    "prettier": "^3.10.3",
+    "vite": "^8.4.6"
+  }
+}
