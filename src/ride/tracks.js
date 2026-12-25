@@ -4,6 +4,7 @@ import { TRACK_MAP, roadX } from '../core/road.js';
 import { uniforms } from '../core/uniforms.js';
 
 const MAP_WIDTH = IS_LITE ? 512 : 1024; // pixels
+const PIXELS_PER_METER = MAP_WIDTH / 34.5; // along the road
 const MAX_MARKS = 1200; // marks that can wait to be drawn together
 
 const HOOF = 0;
@@ -88,7 +89,11 @@ const MARK_FRAGMENT_GLSL = /* glsl */ `
  * Marks collect in a list, and `press` draws the whole list at once.
  */
 export function createTracks(renderer) {
-  const map = new THREE.WebGLRenderTarget(MAP_WIDTH, MAP_WIDTH * 8, { depthBuffer: false });
+  const height = Math.min(
+    renderer.capabilities.maxTextureSize,
+    Math.round(TRACK_MAP.len * PIXELS_PER_METER),
+  );
+  const map = new THREE.WebGLRenderTarget(MAP_WIDTH, height, { depthBuffer: false });
   uniforms.track.value = map.texture;
 
   const placements = new Float32Array(MAX_MARKS * 4);

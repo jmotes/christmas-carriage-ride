@@ -26,9 +26,9 @@ const unplacedSpheres = (count, w) =>
  * Points follow the road, so x and y are measured from the middle of the road.
  */
 export const LIGHT_GRID = {
-  min: new THREE.Vector3(-15, 0.15, -240),
-  n: [24, 9, 180],
-  step: new THREE.Vector3(30 / 23, 12.4 / 8, 272 / 179),
+  min: new THREE.Vector3(-15, 0.15, -276),
+  n: [24, 9, 204],
+  step: new THREE.Vector3(30 / 23, 12.4 / 8, 308 / 203),
 };
 
 /**
@@ -41,7 +41,7 @@ export const uniforms = {
   gy: { value: singleTexel(BLACK) },
   gz: { value: singleTexel(BLACK) },
   gMin: { value: LIGHT_GRID.min },
-  gSize: { value: new THREE.Vector3(30, 12.4, 272) },
+  gSize: { value: new THREE.Vector3(30, 12.4, 308) },
   gN: { value: new THREE.Vector3(...LIGHT_GRID.n) },
   gGain: { value: 1 },
   // Seconds.

@@ -13,12 +13,18 @@ const RAIL_HEIGHTS = [0.42, 0.85];
 const YARD_FENCES = [
   [
     [YARD.x + 5.6, -202],
-    [YARD.x + 6.6, -222],
+    [roadX(-222) + 4.6, -222],
   ],
   [
     [roadX(-196) - 4.4, -196],
     [-10.6, -204],
   ],
+];
+
+// Beside the road beyond the cabin: [side of the road, from z, to z]
+const FAR_FENCES = [
+  [1, -222, -243],
+  [-1, -234, -250],
 ];
 
 function addPost(batch, [x, y, z]) {
@@ -88,6 +94,18 @@ export function buildBridgeFences(kit) {
       const from = [BRIDGE.x + side * 3.3, z];
       const to = [BRIDGE.x + side * 3.5 + bend, z + end * 9];
       addRailFence(kit, from, to);
+    }
+  }
+}
+
+/**
+ * Adds the fences that follow the road around the bend beyond the cabin.
+ */
+export function buildFarFences(kit) {
+  for (const [side, fromZ, toZ] of FAR_FENCES) {
+    const beside = (z) => [roadX(z) + side * 4.6, z];
+    for (let z = fromZ; z > toZ; z -= POST_SPACING) {
+      addRailFence(kit, beside(z), beside(z - POST_SPACING));
     }
   }
 }
