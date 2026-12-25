@@ -17,7 +17,6 @@ export const CHOIR_ROWS = [
         skirt: '#5a1a1e',
         hat: 'bonnet',
         hatColor: '#5a1a1e',
-        furHem: true,
         trim: '#e6dfd0',
         ribbon: '#e6dfd0',
       },
@@ -30,7 +29,6 @@ export const CHOIR_ROWS = [
         skirt: '#1a3029',
         hat: 'bonnet',
         hatColor: '#1f3b32',
-        furHem: true,
         trim: '#ddd3c0',
       },
     },
@@ -47,7 +45,6 @@ export const CHOIR_ROWS = [
         skirt: '#4a1518',
         hat: 'bonnet',
         hatColor: '#3a1214',
-        furHem: true,
         trim: '#e6dfd0',
         ribbon: '#c9b48c',
       },
@@ -64,7 +61,6 @@ export const CHOIR_ROWS = [
         hat: 'bonnet',
         hatColor: '#22304a',
         ribbon: '#d8cdb2',
-        longCape: true,
       },
     },
     {
@@ -80,7 +76,6 @@ export const CHOIR_ROWS = [
         skirt: '#3f3022',
         hat: 'bonnet',
         hatColor: '#3f3022',
-        longCape: true,
       },
     },
     { model: 'Male_Adult_13', tone: 3, outfit: { coat: '#23292c', hat: 'top', scarf: '#6d1a20' } },
@@ -93,7 +88,7 @@ export const WALKERS = [
     model: 'Female_Adult_09',
     position: [-7, 14],
     direction: 1,
-    outfit: { coat: '#4a2a3a', skirt: '#33202a', hat: 'bonnet', hatColor: '#33202a', furHem: true },
+    outfit: { coat: '#4a2a3a', skirt: '#33202a', hat: 'bonnet', hatColor: '#33202a' },
   },
   {
     model: 'Male_Adult_05',
@@ -116,8 +111,6 @@ export const WALKERS = [
       skirt: '#22322a',
       hat: 'bonnet',
       hatColor: '#22322a',
-      longCape: true,
-      furHem: true,
     },
   },
   {
@@ -130,7 +123,7 @@ export const WALKERS = [
     model: 'Female_Adult_15',
     position: [6.8, 12],
     direction: 1,
-    outfit: { coat: '#5a2024', skirt: '#3a1618', hat: 'bonnet', hatColor: '#3a1618', furHem: true },
+    outfit: { coat: '#5a2024', skirt: '#3a1618', hat: 'bonnet', hatColor: '#3a1618' },
   },
 ];
 
@@ -165,7 +158,7 @@ export const ONLOOKERS = [
     model: 'Female_Adult_14',
     position: [5.75, -30.9],
     facing: HALF_PI + 0.2,
-    outfit: { coat: '#3a3f4a', skirt: '#2a2e38', hat: 'bonnet', hatColor: '#2a2e38', furHem: true },
+    outfit: { coat: '#3a3f4a', skirt: '#2a2e38', hat: 'bonnet', hatColor: '#2a2e38' },
   },
   {
     model: 'Male_Child_01',
@@ -182,7 +175,6 @@ export const ONLOOKERS = [
       skirt: '#3f3022',
       hat: 'bonnet',
       hatColor: '#5a1a1e',
-      longCape: true,
     },
   },
   {
@@ -202,7 +194,7 @@ export const ONLOOKERS = [
     model: 'Female_Adult_15',
     position: [-4.55, -86.95],
     facing: -1.8,
-    outfit: { coat: '#1f3b32', skirt: '#1a3029', hat: 'bonnet', hatColor: '#1f3b32', furHem: true },
+    outfit: { coat: '#1f3b32', skirt: '#1a3029', hat: 'bonnet', hatColor: '#1f3b32' },
   },
   {
     model: 'Female_Child_01',
@@ -213,7 +205,6 @@ export const ONLOOKERS = [
       skirt: '#6a1b20',
       hat: 'bonnet',
       hatColor: '#6a1b20',
-      furHem: true,
       trim: '#e6dfd0',
     },
   },
@@ -233,7 +224,6 @@ export const ONLOOKERS = [
       skirt: '#4a1518',
       hat: 'bonnet',
       hatColor: '#3f3022',
-      longCape: true,
     },
   },
   {

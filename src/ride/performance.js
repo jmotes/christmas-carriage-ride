@@ -3,7 +3,9 @@ import { clamp, lerp } from '../core/math.js';
 import { groundAt } from '../town/town.js';
 import { wrapAngle } from './angles.js';
 
-const WALKING_SPEED = 1.02; // meters per second
+const WALKING_SPEED = 1.15; // meters per second
+const TURNING_PACE = 0.45; // share of that speed while turning around
+const FASTEST_TURN = 2.2; // radians per second
 // Walkers turn around at the two ends of Main Street
 const WALK_START_Z = 31;
 const WALK_END_Z = -41;
@@ -35,31 +37,44 @@ export function createPerformers({ ride, camera, townsfolk, carriage, tracks }) 
       showIfInView(person, dt);
     }
     townsfolk.choir.forEach((singer, i) => sing(singer, i, choirLoudness));
-    carriage.driver.animate(dt, ride.time);
+    carriage.driver.animate(dt);
   }
 
   function walk(walker, dt) {
     const { position, rotation } = walker.group;
-    position.z += walker.dir * WALKING_SPEED * dt;
     if (position.z > WALK_START_Z) {
       walker.dir = -1;
     }
     if (position.z < WALK_END_Z) {
       walker.dir = 1;
     }
-    const wantedHeading = walker.dir > 0 ? 0 : Math.PI;
-    rotation.y += wrapAngle(wantedHeading - rotation.y) * Math.min(1, dt * 2.4);
     // Keep to one side of their own line, so two people meeting pass each other
-    const lane = walker.x + (walker.x > 0 ? 1 : -1) * walker.dir * 0.3;
-    position.x = lerp(position.x, lane, dt);
+    const outward = Math.sign(walker.x);
+    const lane = walker.x + outward * walker.dir * 0.3;
+    const sideways = clamp((lane - position.x) * 0.5, -0.25, 0.25);
+    let turn = wrapAngle((walker.dir > 0 ? sideways : Math.PI - sideways) - rotation.y);
+    if (Math.abs(turn) > 1 && turn * outward > 0) {
+      turn -= outward * Math.PI * 2; // turn around toward the new lane, never into the walls
+    }
+    rotation.y += clamp(turn * 2.4, -FASTEST_TURN, FASTEST_TURN) * dt;
+    walker.pace = lerp(
+      walker.pace ?? 1,
+      Math.abs(turn) > 0.6 ? TURNING_PACE : 1,
+      Math.min(1, dt * 4),
+    );
+
+    const { distance, footfalls } = walker.stride(dt, WALKING_SPEED * walker.pace);
+    const forward = { x: Math.sin(rotation.y), z: Math.cos(rotation.y) };
+    position.x += forward.x * distance;
+    position.z += forward.z * distance;
     const [, snowDepth] = groundAt(position.x, position.z);
     position.y = 0.19 + snowDepth * 0.5;
-
-    const step = Math.floor(ride.time * walker.rate * 1.75 + walker.phase);
-    if (step !== walker.lastStep) {
-      walker.lastStep = step;
-      const side = step % 2 ? 0.1 : -0.1;
-      tracks.addBootprint(position.x + side, position.z, rotation.y);
+    for (const { ahead, left } of footfalls) {
+      tracks.addBootprint(
+        position.x + forward.x * ahead + forward.z * left,
+        position.z + forward.z * ahead - forward.x * left,
+        rotation.y,
+      );
     }
   }
 
@@ -72,7 +87,7 @@ export function createPerformers({ ride, camera, townsfolk, carriage, tracks }) 
     person.group.visible =
       distanceSquared < VISIBLE_DISTANCE ** 2 && viewFrustum.intersectsSphere(bounds);
     if (isInPicture && distanceSquared < ANIMATED_DISTANCE ** 2) {
-      person.animate(dt, ride.time);
+      person.animate(dt);
     }
   }
 

@@ -13,6 +13,7 @@
     "preview": "vite preview",
     "bake": "blender --background --python tools/light/bake.py",
     "horse": "blender --background --python tools/horse/rig.py",
+    "clothes": "blender --background --python tools/clothes/drape.py",
     "lint": "eslint .",
     "format": "prettier --write ."
   },

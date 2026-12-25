@@ -211,37 +211,6 @@ export function rollGeometry(ring, outwardRadius, sideRadius = outwardRadius, si
 }
 
 /**
- * Cloth stretched over a stack of rings, from the first to the last; all have as many points.
- */
-export function drapeGeometry(rings) {
-  const count = rings[0].length;
-  const positions = [];
-  const uvs = [];
-  rings.forEach((ring, row) => {
-    for (let k = 0; k <= count; k++) {
-      const point = ring[k % count];
-      positions.push(point.x, point.y, point.z);
-      uvs.push(k / count, row);
-    }
-  });
-  const geometry = geometryFrom(positions, null, uvs, gridTriangles(rings.length - 1, count, true));
-
-  // Each row starts and ends on the same point; sharing one normal there hides the join.
-  const normals = geometry.attributes.normal;
-  for (let row = 0; row < rings.length; row++) {
-    const first = row * (count + 1);
-    const last = first + count;
-    const shared = scratchA
-      .fromBufferAttribute(normals, first)
-      .add(scratchB.fromBufferAttribute(normals, last))
-      .normalize();
-    normals.setXYZ(first, shared.x, shared.y, shared.z);
-    normals.setXYZ(last, shared.x, shared.y, shared.z);
-  }
-  return geometry;
-}
-
-/**
  * Fixes something modeled around the standing body to one of its bones. `model(batch)` adds the
  * shapes, in world coordinates.
  */
