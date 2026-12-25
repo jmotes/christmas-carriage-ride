@@ -7,7 +7,9 @@ const HORSE_TO_FRONT_AXLE = 2.15;
 const CENTER_TO_REAR_AXLE = 0.86; // the front axle is 1 meter from the center
 const AXLE_DISTANCE = 1.86;
 
-const HALF_TRACK_WIDTH = 0.82; // from the middle of the carriage to each wheel
+// From the middle of the carriage to each wheel
+const HALF_FRONT_TRACK = 0.78;
+const HALF_REAR_TRACK = 0.82;
 const WHEEL_MARK_SPACING = 0.14;
 const WHEEL_MARK_LENGTH = 0.3;
 
@@ -28,8 +30,8 @@ const CARRIAGE_SPHERES = [
  */
 export function createHorseAndCarriage({ ride, scene, horse, carriage, tracks, reins, hoofbeats }) {
   const wheels = [...carriage.wheels, ...carriage.frontWheels];
-  // Where the rear axle last left a mark; null before the first one
-  let lastMark = null;
+  const markFrontWheels = createAxleTracks(tracks, HALF_FRONT_TRACK);
+  const markRearWheels = createAxleTracks(tracks, HALF_REAR_TRACK);
 
   function placeHorse() {
     const { x, z, heading } = ride;
@@ -88,26 +90,17 @@ export function createHorseAndCarriage({ ride, scene, horse, carriage, tracks, r
   }
 
   function leaveWheelTracks() {
+    // The front axle turns with the horse, so in a bend its wheels run wide of the rear ones
+    const front = carriage.foreCarriage.position;
+    markFrontWheels(front.x, front.z, ride.heading);
+
     const heading = ride.carriageHeading;
-    const { x: centerX, z: centerZ } = carriage.group.position;
-    const x = centerX + Math.sin(heading) * CENTER_TO_REAR_AXLE;
-    const z = centerZ + Math.cos(heading) * CENTER_TO_REAR_AXLE;
-    const distance = lastMark ? Math.hypot(x - lastMark.x, z - lastMark.z) : Infinity;
-    if (distance <= WHEEL_MARK_SPACING) {
-      return;
-    }
-    // A longer jump means the carriage was moved to another stop
-    if (distance < 1 && insideBridge(z) < 0.5) {
-      for (const side of [-HALF_TRACK_WIDTH, HALF_TRACK_WIDTH]) {
-        tracks.addWheelTrack(
-          x + Math.cos(heading) * side,
-          z - Math.sin(heading) * side,
-          heading,
-          WHEEL_MARK_LENGTH,
-        );
-      }
-    }
-    lastMark = { x, z };
+    const center = carriage.group.position;
+    markRearWheels(
+      center.x + Math.sin(heading) * CENTER_TO_REAR_AXLE,
+      center.z + Math.cos(heading) * CENTER_TO_REAR_AXLE,
+      heading,
+    );
   }
 
   function moveShadowSpheres() {
@@ -135,6 +128,33 @@ export function createHorseAndCarriage({ ride, scene, horse, carriage, tracks, r
   }
 
   return { update };
+}
+
+/**
+ * Returns a function that takes the place of an axle in every frame, and presses the tracks of its two wheels.
+ */
+function createAxleTracks(tracks, halfWidth) {
+  // Where the axle last left a mark; null before the first one
+  let lastMark = null;
+
+  return (x, z, heading) => {
+    const distance = lastMark ? Math.hypot(x - lastMark.x, z - lastMark.z) : Infinity;
+    if (distance <= WHEEL_MARK_SPACING) {
+      return;
+    }
+    // A longer jump means the carriage was moved to another stop
+    if (distance < 1 && insideBridge(z) < 0.5) {
+      for (const side of [-halfWidth, halfWidth]) {
+        tracks.addWheelTrack(
+          x + Math.cos(heading) * side,
+          z - Math.sin(heading) * side,
+          heading,
+          WHEEL_MARK_LENGTH,
+        );
+      }
+    }
+    lastMark = { x, z };
+  };
 }
 
 function placeSphere(slot, [ahead, height, radius], x, z, heading) {
