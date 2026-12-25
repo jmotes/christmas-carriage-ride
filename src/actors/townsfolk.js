@@ -42,7 +42,7 @@ export function makeTownsfolk(scene, choirAt, groundHeight) {
   };
 
   const makeWalker = ({ model, outfit, position: [x, z], direction }) => {
-    const person = place(makePerson(model, outfit), x, z, direction > 0 ? Math.PI : 0);
+    const person = place(makePerson(model, outfit), x, z, direction > 0 ? 0 : Math.PI);
     person.clip = isFemaleModel(model) ? 'f_walk' : 'm_walk';
     person.dir = direction;
     person.rate = WALKING_RATE;

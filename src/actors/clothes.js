@@ -54,12 +54,12 @@ function hemHeight({ hip, scale, isFemale }, seated) {
 }
 
 /**
- * Four brass buttons down the middle of the coat, a quarter of the way round the ring.
+ * Four brass buttons down the middle of the coat, three quarters of the way round the ring.
  */
 function addButtons(batch, skirtRings) {
   for (let i = 0; i < 4; i++) {
     const ring = skirtRings[i * 2];
-    const point = ring[Math.round(ring.length * 0.25)];
+    const point = ring[Math.round(ring.length * 0.75)];
     batch.sphere(
       'brass',
       BUTTON_BRASS,

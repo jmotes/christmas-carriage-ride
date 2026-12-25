@@ -21,6 +21,11 @@ const HIND_STRAIGHT = -0.36;
 const HIND_FOLDED = 1.9;
 const FOLD_SEARCH_STEPS = 22;
 
+/**
+ * How much the shoulder blade leans sideways, as a share of the leg below it.
+ */
+export const BLADE_LEAN = 0.3;
+
 const angleOf = (z, y) => Math.atan2(-z, -y);
 
 const offsetAt = (angle, length) => [-length * Math.sin(angle), -length * Math.cos(angle)];
@@ -173,7 +178,7 @@ export function makeLegSolver(horse, foreleg, hindLeg) {
       angleOf(fetlock[0] - shoulder[0] - elbow[0], fetlock[1] - shoulder[1] - elbow[1]) -
       lower.angle;
     const cannonTurn = forearmTurn - kneeFold;
-    turnBone(leg, 0, bladeTurn, lean * 0.3);
+    turnBone(leg, 0, bladeTurn, lean * BLADE_LEAN);
     turnBone(leg, 1, humerusAngle - humerus.angle, lean);
     turnBone(leg, 2, forearmTurn, lean);
     turnBone(leg, 3, cannonTurn, lean);

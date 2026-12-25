@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { clamp, lerp, smoothstep } from '../core/math.js';
 import { curveAt } from './gaitTiming.js';
 import {
+  BLADE_LEAN,
   distanceBetween,
   findFetlock,
   findShoulder,
@@ -158,7 +159,9 @@ export function makeLegPoser(horse, legs, motion) {
     leg.heelLift = hoof.heelLift;
 
     const sideways = hoofLocal.x - leg.home.x - (topJoint.x - leg.topJoint.x);
-    const lean = Math.atan2(sideways, topJoint.y);
+    // The shoulder blade leans less, so the rest of a foreleg makes up for it.
+    const bladeHeight = pivot[1] - top[1];
+    const lean = Math.atan2(sideways, topJoint.y - bladeHeight * (1 - BLADE_LEAN));
     if (isHind) {
       report.fold = solver.poseHindLeg(leg, top, fetlock, reach, lean);
     } else {
@@ -169,7 +172,6 @@ export function makeLegPoser(horse, legs, motion) {
     report.progress = cycle;
     report.swinging = leg.swinging;
     report.u = leg.swinging ? leg.swingProgress : 0;
-    report.over = Math.max(0, reach - longestReach);
     report.heel = hoof.heelLift;
     report.tz = hoof.z;
     report.ty = hoof.height;

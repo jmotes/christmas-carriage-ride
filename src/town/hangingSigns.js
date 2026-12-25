@@ -1,5 +1,6 @@
 import { transform } from '../core/math.js';
 import { QUARTER_TURN, SHOPFRONT_X } from './layout.js';
+import { findShop } from './shops/shopRows.js';
 
 const IRON = '#17191a';
 const GOLD = '#d6a955';
@@ -7,32 +8,42 @@ const GOLD = '#d6a955';
 // Tubes of the bracket: [points as [x, y, z], radius]. z runs out from the wall.
 // prettier-ignore
 const BRACKET_TUBES = [
-  [[[0, 4.75, 0.05], [0, 4.75, 1.25]], 0.018],
+  [[[0, 4.75, 0.05], [0, 4.75, 1.3]], 0.018],
   [[[0, 4.35, 0.05], [0, 4.45, 0.4], [0, 4.72, 0.75]], 0.012],
-  [[[0, 4.75, 0.45], [0, 4.55, 0.45]], 0.006],
-  [[[0, 4.75, 1], [0, 4.55, 1]], 0.006],
+  [[[0, 4.75, 0.63], [0, 4.55, 0.63]], 0.006],
+  [[[0, 4.75, 1.17], [0, 4.55, 1.17]], 0.006],
 ];
 
 // [height, radius]
 const BELL_PROFILE = [
-  [-0.46, 0.05],
-  [-0.44, 0.07],
-  [-0.42, 0.02],
-  [-0.36, 0.025],
-  [-0.32, 0.1],
-  [-0.24, 0.12],
-  [-0.18, 0.12],
-  [-0.18, 0.1],
+  [-0.49, 0.01],
+  [-0.48, 0.035],
+  [-0.45, 0.035],
+  [-0.43, 0.015],
+  [-0.43, 0.165],
+  [-0.41, 0.17],
+  [-0.34, 0.12],
+  [-0.24, 0.1],
+  [-0.18, 0.065],
+  [-0.16, 0.02],
+];
+
+// `offset` is from the middle of the shop, to put the bracket on the wall between two windows.
+const HANGING_SIGNS = [
+  { shop: 'Tinker & Thimble', offset: 1.05, drawSign: drawDrumSign },
+  { shop: 'Aldous Wren', offset: 1.05, drawSign: drawClockSign },
+  { shop: 'Bell & Taper', offset: 1.05, drawSign: drawBellSign },
+  { shop: 'Silas Thorne', offset: 0, drawSign: drawTwoRingsSign },
 ];
 
 /**
- * Round picture signs hanging over the pavement.
+ * Round picture signs hanging over the pavement, each showing what its shop sells.
  */
 export function addHangingSigns(kit) {
-  addHangingSign(kit, -1, 15.5, drawTwoRingsSign);
-  addHangingSign(kit, -1, -4.3, drawClockSign);
-  addHangingSign(kit, 1, 14.2, drawBellSign);
-  addHangingSign(kit, 1, -16, drawBootSign);
+  for (const { shop, offset, drawSign } of HANGING_SIGNS) {
+    const { side, middleZ } = findShop(shop);
+    addHangingSign(kit, side, middleZ + offset, drawSign);
+  }
 }
 
 /**
@@ -45,16 +56,32 @@ function addHangingSign({ placeAt }, side, z, drawSign) {
       batch.tube('iron', IRON, points, radius);
     }
     batch.snowDrift(0.06, 1.1, 0.04, 0, 4.765, 0.7);
-    batch.within(transform(0, 4.55, 0.72, QUARTER_TURN), drawSign);
+    batch.within(transform(0, 4.55, 0.9, QUARTER_TURN), drawSign);
   };
   placeAt(side * (SHOPFRONT_X - 0.05), z, -side * QUARTER_TURN, drawBracket, 0.2);
 }
 
-function drawTwoRingsSign(batch) {
-  addRoundBoard(batch, '#4c1817');
-  for (const z of [0.03, -0.03]) {
-    batch.torus('brass', GOLD, 0.11, 0.04, -0.08, -0.3, z, 0, 0, 20);
-    batch.torus('brass', GOLD, 0.11, 0.04, 0.08, -0.3, z, 0, 0, 20);
+function drawDrumSign(batch) {
+  addRoundBoard(batch, '#1b2a42');
+  for (const face of [1, -1]) {
+    const z = face * 0.03;
+    batch.box('paint', '#8a2a22', 0.32, 0.2, 0.03, 0, -0.46, z);
+    batch.box('brass', GOLD, 0.35, 0.03, 0.045, 0, -0.26, z);
+    batch.box('brass', GOLD, 0.35, 0.03, 0.045, 0, -0.475, z);
+    const cord = [-0.15, -0.075, 0, 0.075, 0.15].map((x, i) => [
+      x,
+      i % 2 ? -0.44 : -0.28,
+      face * 0.05,
+    ]);
+    batch.tube('brass', GOLD, cord, 0.007);
+    for (const side of [-1, 1]) {
+      const stick = [
+        [side * 0.12, -0.225, z],
+        [side * -0.12, -0.1, z],
+      ];
+      batch.tube('brass', GOLD, stick, 0.01);
+      batch.sphere('brass', GOLD, 0.02, side * -0.12, -0.1, z);
+    }
   }
 }
 
@@ -76,16 +103,11 @@ function drawBellSign(batch) {
   }
 }
 
-function drawBootSign(batch) {
-  addRoundBoard(batch, '#22382d');
-  for (const z of [0.035, -0.035]) {
-    const boot = [
-      [[-0.02, -0.16, z], 0.06, 0.02],
-      [[-0.02, -0.36, z], 0.06, 0.02],
-      [[0.04, -0.44, z], 0.06, 0.02],
-      [[0.16, -0.47, z], 0.05, 0.02],
-    ];
-    batch.loft('brass', GOLD, boot, 10);
+function drawTwoRingsSign(batch) {
+  addRoundBoard(batch, '#4c1817');
+  for (const z of [0.03, -0.03]) {
+    batch.torus('brass', GOLD, 0.11, 0.04, -0.08, -0.3, z, 0, 0, 20);
+    batch.torus('brass', GOLD, 0.11, 0.04, 0.08, -0.3, z, 0, 0, 20);
   }
 }
 

@@ -5,7 +5,7 @@ import { setLightGrid } from '../../src/core/uniforms.js';
 import { drawStride } from './filmstrip.js';
 import { measureGait } from './measure.js';
 
-const SPEEDS = [0.8, 1.5, 2.4, 3.4, 4.4];
+const SPEEDS = [0.3, 0.8, 1.5, 2.4, 3.4, 4.4];
 
 const horse = await makeHorse();
 await Promise.all(loading.jobs);

@@ -16,7 +16,9 @@ export function strideLength(speed) {
   if (speed < 0) {
     return 0.55 - 0.3 * speed;
   }
-  return lerp(0.93 + 0.37 * speed, 0.98 + 0.37 * speed, trotAmount(speed));
+  // Below a steady walk the steps shorten, or the hooves would have to land out of reach.
+  const shortened = 0.3 * (1 - smoothstep(0, 1.1, speed));
+  return lerp(0.93 + 0.37 * speed, 0.98 + 0.37 * speed, trotAmount(speed)) - shortened;
 }
 
 /**

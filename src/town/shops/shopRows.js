@@ -203,21 +203,30 @@ const RIGHT_SHOPS = [
 ];
 
 /**
+ * Gives each shop of a row its `side`, -1 for the left of the street and 1 for the right, and the
+ * `middleZ` of its front.
+ */
+function placeRow(side, shops) {
+  let z = FIRST_SHOP_Z;
+  return shops.map((shop) => {
+    const middleZ = z - shop.width / 2;
+    z -= shop.width + GAP;
+    return { ...shop, side, middleZ };
+  });
+}
+
+const SHOPS = [...placeRow(-1, LEFT_SHOPS), ...placeRow(1, RIGHT_SHOPS)];
+
+/**
  * Builds the shops along both sides of the street.
  */
 export function addShopRows(kit) {
-  addShopRow(kit, -1, LEFT_SHOPS);
-  addShopRow(kit, 1, RIGHT_SHOPS);
+  for (const { side, middleZ, ...shop } of SHOPS) {
+    kit.placeAt(side * SHOPFRONT_X, middleZ, -side * QUARTER_TURN, makeShop(shop, kit), 0.2);
+  }
 }
 
 /**
- * `side` is -1 for the left of the street and 1 for the right.
+ * The `side` and `middleZ` of the shop with this name on its sign.
  */
-function addShopRow(kit, side, shops) {
-  let z = FIRST_SHOP_Z;
-  for (const shop of shops) {
-    const middleZ = z - shop.width / 2;
-    kit.placeAt(side * SHOPFRONT_X, middleZ, -side * QUARTER_TURN, makeShop(shop, kit), 0.2);
-    z -= shop.width + GAP;
-  }
-}
+export const findShop = (sign) => SHOPS.find((shop) => shop.sign === sign);
