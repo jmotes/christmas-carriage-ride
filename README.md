@@ -67,10 +67,11 @@ The original downloads go in `assets-raw/`, which is not committed because of it
 
 ## Blender
 
-Two parts of the ride are prepared in [Blender](https://www.blender.org) (5.3 or later, with `blender` on your path). Playing or changing the ride does not need it, because the results are committed.
+Three parts of the ride are prepared in [Blender](https://www.blender.org) (5.3 or later, with `blender` on your path). Playing or changing the ride does not need it, because the results are committed.
 
 - **Light:** after moving buildings, lamps or trees, open `/tools/light.html`, save the scene, and run `npm run bake`. It takes about three minutes on an Apple graphics chip. For a quick, grainy preview run `npm run bake -- -- 64`.
 - **Horse:** `npm run horse` turns the original sculpture into the horse in the ride: fewer triangles, detail baked into textures, and a skeleton. The gait in `src/actors/` moves that skeleton.
+- **Clothes:** `npm run clothes` cuts coats, gowns and capes to fit each person, drapes them with a cloth simulation, and saves them to be worn on the same skeleton. Everyone together takes about 20 minutes; name people to redo only those, as in `npm run clothes -- -- Male_Adult_05`. The `WARDROBE` list in `tools/clothes/drape.py` says who wears what.
 
 ## Credits
 

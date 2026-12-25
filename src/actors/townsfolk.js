@@ -10,8 +10,6 @@ const CHOIR_FACES = { x: -3.6, z: -48.3 }; // a point on the road
 const BREATH_PUFFS = 5;
 const BREATH_COLOR = '.6,.62,.7';
 
-const WALKING_RATE = 0.78;
-
 /**
  * Fills the town with people. `choirAt` is where the carolers stand and `groundHeight(x, z)` finds
  * the ground below someone's feet. Returns the `choir`, the `walkers`, the `lookers` and `all`.
@@ -45,7 +43,6 @@ export function makeTownsfolk(scene, choirAt, groundHeight) {
     const person = place(makePerson(model, outfit), x, z, direction > 0 ? 0 : Math.PI);
     person.clip = isFemaleModel(model) ? 'f_walk' : 'm_walk';
     person.dir = direction;
-    person.rate = WALKING_RATE;
     person.x = x;
     return person;
   };

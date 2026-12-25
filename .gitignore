@@ -3,3 +3,4 @@ dist/
 # 820 MB of original downloads. ASSETS.md lists where each one came from.
 assets-raw/
 .DS_Store
+__pycache__/

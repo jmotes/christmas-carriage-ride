@@ -3,7 +3,7 @@
  */
 
 import * as THREE from 'three';
-import { lerp, transform } from '../core/math.js';
+import { color, lerp, transform } from '../core/math.js';
 import { geometryFrom, loftGeometry } from '../geometry/shapes.js';
 import { wear } from './bodyFit.js';
 import { gridTriangles } from './gridTriangles.js';
@@ -102,7 +102,7 @@ function addTurned(batch, { x, y, z, radiusX, radiusZ }, profile, hatColor) {
 
 function addTopHat(batch, fit, { hatColor }) {
   addTurned(batch, fit, TOP_HAT, hatColor);
-  addTurned(batch, fit, TOP_HAT_BAND, '#4a4a52');
+  addTurned(batch, fit, TOP_HAT_BAND, '#0c0b0d');
 }
 
 function addBowler(batch, fit, { hatColor }) {
@@ -130,57 +130,101 @@ function addKnitHat(batch, fit, { hatColor, trim }) {
 
 // Arches of the bonnet from the back of the head to the brim: [z, radius as a share of the head's]
 const BONNET_ARCHES = [
-  [-0.1, 0.35],
-  [-0.105, 0.7],
-  [-0.085, 0.97],
-  [-0.03, 1.08],
-  [0.03, 1.1],
-  [0.06, 1.16],
-  [0.1, 1.42],
-  [0.115, 1.5],
+  [-0.12, 0.3],
+  [-0.112, 0.62],
+  [-0.085, 0.86],
+  [-0.04, 1],
+  [0.02, 1.06],
+  [0.05, 1.11],
+  [0.07, 1.19],
+  [0.09, 1.3],
+  [0.105, 1.4],
 ];
 const RIBBON_ARCH = 4;
 const FIRST_BRIM_ARCH = 6;
-const BONNET_COLUMNS = 30; // from one side of the jaw over the head to the other
+const BONNET_COLUMNS = 72; // from one side of the jaw over the head to the other
 const BONNET_WRAP = 0.62; // radians each arch reaches below the horizontal
+const BRIM_RAKE = 0.028; // how much farther forward the brim is above the forehead than beside the chin
 
 /**
- * The bonnet's surface as arches of `[x, y, z]` points; the brim is slightly wavy.
+ * The bonnet's surface as arches of `[x, y, z]` points; the brim dips a little over the forehead.
  */
 function makeBonnetArches({ x, z }, centerY, headRadius, scale) {
   return BONNET_ARCHES.map(([archZ, share], arch) => {
     const isBrim = arch >= FIRST_BRIM_ARCH;
     return Array.from({ length: BONNET_COLUMNS + 1 }, (_, i) => {
       const angle = lerp(-BONNET_WRAP, Math.PI + BONNET_WRAP, i / BONNET_COLUMNS);
-      const wave = isBrim ? 1 + 0.03 * Math.sin(i * 1.9) : 1;
+      const wave = isBrim ? 1 - 0.035 * Math.max(0, Math.sin(angle)) ** 6 : 1;
       return [
         x + Math.cos(angle) * headRadius * share * wave,
         centerY +
           0.015 +
           Math.sin(angle) * (headRadius * 1.18) * share * wave * (isBrim ? 0.96 : 1),
-        z + archZ * scale * 1.05 + 0.005,
+        z +
+          archZ * scale * 1.05 +
+          0.005 +
+          (Math.sin(angle) - 0.4) * BRIM_RAKE * (arch / (BONNET_ARCHES.length - 1)) ** 2,
       ];
     });
   });
 }
 
+const PLEATS = 0.5; // of a turn for each column
+
 /**
- * One side of the ribbon: from the bonnet to under the chin, and its half of the bow.
+ * Pleated lace inside the brim, from its edge back toward the face.
+ */
+function addRuffle(batch, edge, base, lace) {
+  const [middleX, middleY] = [0, 1].map(
+    (axis) => edge.reduce((sum, point) => sum + point[axis], 0) / edge.length,
+  );
+  const inward = ([x, y, z], share, forward) => [
+    middleX + (x - middleX) * share,
+    middleY + (y - middleY) * share,
+    z + forward,
+  ];
+  const pleat = (i) => Math.cos(i * 2 * Math.PI * PLEATS) * 0.0045;
+  const rows = [
+    base.map((point) => inward(point, 0.985, 0)),
+    edge.map((point, i) => inward(point, 0.9, pleat(i) - 0.004)),
+    edge.map((point, i) => inward(point, 0.86, pleat(i) * 1.6 + 0.004)),
+  ];
+  const columns = edge.length - 1;
+  const uvs = rows.flatMap((points, row) => points.flatMap((_, i) => [i, row]));
+  batch.add('cloth', geometryFrom(rows.flat(2), null, uvs, gridTriangles(2, columns, true)), lace);
+}
+
+/**
+ * The ribbon around the bonnet, a flat band lying just outside it.
+ */
+function addBand(batch, line, { x: middleX }, centerY, ribbon) {
+  const rows = [-0.012, 0.012].map((aside) =>
+    line.map(([x, y, z]) => [
+      middleX + (x - middleX) * 1.03,
+      centerY + (y - centerY) * 1.03,
+      z + aside,
+    ]),
+  );
+  const uvs = rows.flatMap((points, row) => points.flatMap((_, i) => [i, row]));
+  const triangles = gridTriangles(1, line.length - 1, true);
+  batch.add('cloth', geometryFrom(rows.flat(2), null, uvs, triangles), ribbon);
+}
+
+/**
+ * One end of the ribbon, from the bonnet along the jaw into the collar.
  */
 function addChinRibbon(batch, side, start, { x, z }, { head, scale }, ribbon) {
   const strand = [
     start,
-    [x + side * 0.045, head.y - 0.055 * scale, z + 0.05],
-    [x, head.y - 0.075 * scale, z + 0.075],
+    [x + side * 0.05, head.y - 0.055 * scale, z + 0.045],
+    [x + side * 0.01, head.y - 0.08 * scale, z + 0.055],
   ];
-  const bow = [
-    [[x, head.y - 0.078 * scale, z + 0.08], 0.01, 0.014],
-    [[x + side * 0.05, head.y - 0.06 * scale, z + 0.085], 0.016, 0.024],
-    [[x + side * 0.075, head.y - 0.085 * scale, z + 0.08], 0.008, 0.02],
-    [[x, head.y - 0.08 * scale, z + 0.08], 0.01, 0.014],
-  ];
-  batch.tube('cloth', ribbon, strand, 0.008, 6);
-  batch.loft('cloth', ribbon, bow, 7);
+  batch.loft(
+    'cloth',
+    ribbon,
+    strand.map((point) => [point, 0.0025, 0.011]),
+    8,
+  );
 }
 
 function addBonnet(batch, fit, { hatColor, trim, ribbon = RIBBON_RED }, figure) {
@@ -193,14 +237,14 @@ function addBonnet(batch, fit, { hatColor, trim, ribbon = RIBBON_RED }, figure) 
   batch.add('cloth', geometryFrom(arches.flat(2), null, uvs, triangles), hatColor);
 
   // Closes the small hole at the back
-  const backZ = fit.z - 0.1 * scale;
+  const backZ = fit.z - 0.115 * scale;
   batch.sphere('cloth', hatColor, headRadius * 0.5, fit.x, centerY + 0.015, backZ, 1, 1, 0.3);
 
-  const brimEdge = arches.at(-1).map((point) => [point, 0.008, 0.012]);
-  batch.loft('cloth', trim, brimEdge, 6);
+  addRuffle(batch, arches.at(-1), arches.at(-2), trim);
+  const brimEdge = arches.at(-1).map((point) => [point, 0.0035, 0.0045]);
+  batch.loft('cloth', color(hatColor).multiplyScalar(0.7), brimEdge, 6);
   const ribbonLine = arches[RIBBON_ARCH];
-  const band = ribbonLine.map(([x, y, z]) => [[x, y + 0.003, z], 0.006, 0.014]);
-  batch.loft('cloth', ribbon, band, 6);
+  addBand(batch, ribbonLine, fit, centerY, ribbon);
   addChinRibbon(batch, -1, ribbonLine.at(-1), fit, figure, ribbon);
   addChinRibbon(batch, 1, ribbonLine[0], fit, figure, ribbon);
 }
