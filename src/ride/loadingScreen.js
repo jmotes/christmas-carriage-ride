@@ -1,7 +1,7 @@
 import { loading } from '../core/assets.js';
 import { page } from './page.js';
 
-const FILE_COUNT = 107; // how many files the ride loads
+const FILE_COUNT = 109; // how many files the ride loads
 const FILES_SHARE = 0.6; // how much of the bar the files fill; preparing the scene fills the rest
 
 /**

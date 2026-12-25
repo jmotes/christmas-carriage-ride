@@ -57,14 +57,21 @@ Pushing to this repo does not update the link above.
 
 Run `npm run dev`, then open these under the address it prints. They save straight into `public/assets/`.
 
-| Page                 | What it does                                                                                     |
-| -------------------- | ------------------------------------------------------------------------------------------------ |
-| `/tools/light.html`  | Recalculates how light spreads through the scene. Run it after moving buildings, lamps or trees. |
-| `/tools/gait.html`   | Shows one stride of the horse from the side and measures foot slip. Saves nothing.               |
-| `/tools/assets.html` | Rebuilds the models, textures and sounds from the original downloads                             |
+| Page                 | What it does                                                                       |
+| -------------------- | ---------------------------------------------------------------------------------- |
+| `/tools/light.html`  | Saves the scene for the light bake, see below                                      |
+| `/tools/gait.html`   | Shows one stride of the horse from the side and measures foot slip. Saves nothing. |
+| `/tools/assets.html` | Rebuilds the people, props, textures and sounds from the original downloads        |
 
 The original downloads go in `assets-raw/`, which is not committed because of its size. [ASSETS.md](ASSETS.md) lists every file and where to get it. You only need them to rebuild the assets, not to run or change the ride.
 
+## Blender
+
+Two parts of the ride are prepared in [Blender](https://www.blender.org) (5.3 or later, with `blender` on your path). Playing or changing the ride does not need it, because the results are committed.
+
+- **Light:** after moving buildings, lamps or trees, open `/tools/light.html`, save the scene, and run `npm run bake`. It takes about three minutes on an Apple graphics chip. For a quick, grainy preview run `npm run bake -- -- 64`.
+- **Horse:** `npm run horse` turns the original sculpture into the horse in the ride: fewer triangles, detail baked into textures, and a skeleton. The gait in `src/actors/` moves that skeleton.
+
 ## Credits
 
-[ASSETS.md](ASSETS.md) lists the sources and licenses of the models, textures and recordings. The horse and people are from Microsoft Rocketbox (MIT). One hoof recording is by YleArkisto (CC BY 4.0). Keep the Credits dialog in the page if you share a copy.
+[ASSETS.md](ASSETS.md) lists the sources and licenses of the models, textures and recordings. The horse is based on "Realistic Heavy Draft Horse - Feathered Legs" by Pigcraft (CC BY 4.0). The people are from Microsoft Rocketbox (MIT). One hoof recording is by YleArkisto (CC BY 4.0). Keep the Credits dialog in the page if you share a copy.

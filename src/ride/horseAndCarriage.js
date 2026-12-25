@@ -3,7 +3,7 @@ import { uniforms } from '../core/uniforms.js';
 import { insideBridge, isOnBoards, roadSurfaceHeight } from './roadSurface.js';
 
 // Along the carriage, in meters
-const HORSE_TO_FRONT_AXLE = 2.15;
+const HORSE_TO_FRONT_AXLE = 2.2;
 const CENTER_TO_REAR_AXLE = 0.86; // the front axle is 1 meter from the center
 const AXLE_DISTANCE = 1.86;
 
@@ -16,8 +16,8 @@ const WHEEL_MARK_LENGTH = 0.3;
 // Spheres that stand in for horse and carriage where the shaders work out soft shadows from the lamps:
 // [meters ahead of its center, height, radius]
 const HORSE_SPHERES = [
-  [0.42, 1.15, 0.42],
-  [-0.45, 1.15, 0.42],
+  [0.39, 1.06, 0.39],
+  [-0.41, 1.06, 0.39],
 ];
 const CARRIAGE_SPHERES = [
   [0.85, 1.05, 0.55],

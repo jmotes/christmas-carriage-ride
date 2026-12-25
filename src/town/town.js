@@ -63,8 +63,11 @@ export async function buildTown(scene) {
   addSmoke(scene, kit.smokeSources);
   const snowfall = addSnowfall(scene);
 
-  const cull = makeCull([...buildings, ...boughs, ...groundStretches(scene)], models);
-  return { lamps: kit.lamps, snowfall, town, boughs, woods, cull };
+  const ground = scene.children.filter((object) => object.name === 'ground');
+  const groundStretches = ground.filter((mesh) => mesh.userData.z1 !== undefined);
+
+  const cull = makeCull([...buildings, ...boughs, ...groundStretches], models);
+  return { lamps: kit.lamps, snowfall, town, ground, models, boughs, woods, cull };
 }
 
 /**
@@ -74,7 +77,7 @@ function buildStretches(town, batches) {
   return Object.entries(batches).map(([key, batch]) => {
     const index = Number(key);
     const group = new THREE.Group();
-    batch.build(group);
+    batch.makeRoomForLight().build(group);
     group.userData = {
       z0: STRETCHES_START_Z - index * STRETCH_LENGTH,
       z1: STRETCHES_START_Z - (index + 1) * STRETCH_LENGTH,
@@ -82,17 +85,4 @@ function buildStretches(town, batches) {
     town.add(group);
     return group;
   });
-}
-
-/**
- * The pieces of ground that cover a known stretch of road. The open fields do not.
- */
-function groundStretches(scene) {
-  const stretches = [];
-  scene.traverse((object) => {
-    if (object.name === 'ground' && object.userData.z1 !== undefined) {
-      stretches.push(object);
-    }
-  });
-  return stretches;
 }

@@ -33,20 +33,20 @@ function addShaft(batch, side) {
   const shaft = [
     [[side * 0.5, 0.45, 0.05], 0.03],
     [[side * 0.5, 0.5, -0.5], 0.03],
-    [[side * 0.47, 0.82, -1.0], 0.028],
-    [[side * 0.44, 1.0, -1.7], 0.026],
-    [[side * 0.42, 1.02, -2.6], 0.023],
-    [[side * 0.36, 1.06, -2.95], 0.016],
+    [[side * 0.46, 0.78, -1.0], 0.028],
+    [[side * 0.42, 0.93, -1.72], 0.026],
+    [[side * 0.39, 0.95, -2.62], 0.023],
+    [[side * 0.34, 0.98, -2.95], 0.016],
   ];
   const trace = [
-    [side * 0.37, 0.98, -2.55],
-    [side * 0.42, 0.9, -1.8],
+    [side * 0.35, 0.91, -2.58],
+    [side * 0.4, 0.84, -1.86],
     [side * 0.46, 0.62, -0.5],
   ];
   batch.loft('paint', RED_PAINT, shaft, 9);
-  batch.sphere('brass', BRASS, 0.025, side * 0.36, 1.06, -2.97);
+  batch.sphere('brass', BRASS, 0.025, side * 0.34, 0.98, -2.97);
   batch.tube('iron', HARNESS_LEATHER, trace, 0.012, 5);
-  batch.torus('iron', HARNESS_LEATHER, 0.045, 0.011, side * 0.43, 1.02, -2.1, 0, 0, 14);
+  batch.torus('iron', HARNESS_LEATHER, 0.045, 0.011, side * 0.4, 0.95, -2.15, 0, 0, 14);
 }
 
 /**

@@ -4,7 +4,8 @@ import path from 'node:path';
 import { pipeline } from 'node:stream/promises';
 
 /**
- * Lets the pages in `tools/` list the raw downloads and save what they make into `public/assets`.
+ * Lets the pages in `tools/` list the raw downloads and save what they make: into `public/assets` for the ride, or
+ * into `assets-raw` for another tool to work on.
  * Only the dev server uses this. Nothing here ends up in a build.
  */
 export function assetTools() {
@@ -14,6 +15,7 @@ export function assetTools() {
     configureServer(server) {
       const { root } = server.config;
       server.middlewares.use('/__save', saveInto(path.join(root, 'public/assets')));
+      server.middlewares.use('/__save-raw', saveInto(path.join(root, 'assets-raw')));
       server.middlewares.use('/__list', listInside(path.join(root, 'assets-raw')));
     },
   };

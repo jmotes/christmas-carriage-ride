@@ -1,15 +1,12 @@
 import * as THREE from 'three';
-import { lerp, smoothstep } from '../core/math.js';
 import { materials } from '../materials/materials.js';
 
-const SEGMENTS = 14;
+const SEGMENTS = 24;
 const CORNERS = 4;
 const HALF_WIDTH = 0.007;
 const LEATHER_SHADE = 0.035; // vertex color, nearly black
 
-const SAG = 0.1; // how far a rein hangs in the middle
-const SPREAD = 0.14; // how far the two reins bow apart, so they clear the horse's back
-const BACK_LIFT = 0.1; // rises again where it lies over the horse's back
+const SAG = 0.05; // how far a rein hangs between two of the places that hold it, per meter
 
 // Corners of a rein's cross-section: [sideways, up]
 const CROSS_SECTION = [
@@ -20,7 +17,8 @@ const CROSS_SECTION = [
 ];
 
 /**
- * The two leather straps from the driver's hands to the horse's bit. `update` hangs them anew each frame.
+ * The two leather straps from the driver's hands, through the rings on the harness, to the horse's bit. `update` hangs
+ * them anew each frame.
  */
 export function createReins(scene, horse, carriage) {
   // The left hand comes first in `carriage.hands`; the bit counts its left side as -1
@@ -31,23 +29,20 @@ export function createReins(scene, horse, carriage) {
     scene.add(mesh);
     return { mesh, side, hand: carriage.hands[i] };
   });
-  const handPosition = new THREE.Vector3();
+  const point = new THREE.Vector3();
 
   function update(heading) {
     // Unit vector to the horse's right
     const rightX = Math.cos(heading);
     const rightZ = -Math.sin(heading);
     for (const { mesh, side, hand } of reins) {
-      hand.getWorldPosition(handPosition);
-      const bitPosition = horse.bitPosition(side);
+      const holders = [hand, ...horse.reinRings[side]].map((object) =>
+        object.getWorldPosition(new THREE.Vector3()),
+      );
+      holders.push(horse.bitPosition(side));
       const { position, normal } = mesh.geometry.attributes;
       for (let i = 0; i <= SEGMENTS; i++) {
-        const t = i / SEGMENTS;
-        const slack = Math.sin(t * Math.PI);
-        const lift = smoothstep(0.35, 0.75, t) * smoothstep(1, 0.8, t) * BACK_LIFT;
-        const x = lerp(handPosition.x, bitPosition.x, t) + rightX * side * slack * SPREAD;
-        const y = lerp(handPosition.y, bitPosition.y, t) - slack * SAG + lift;
-        const z = lerp(handPosition.z, bitPosition.z, t) + rightZ * side * slack * SPREAD;
+        const { x, y, z } = pointAlong(holders, i / SEGMENTS, point);
         for (let corner = 0; corner < CORNERS; corner++) {
           const [sideways, up] = CROSS_SECTION[corner];
           const vertex = i * CORNERS + corner;
@@ -66,6 +61,19 @@ export function createReins(scene, horse, carriage) {
   }
 
   return { update };
+}
+
+/**
+ * A place on a strap that hangs from one holder to the next. `t` runs from 0 to 1, with equal shares between holders.
+ */
+function pointAlong(holders, t, out) {
+  const spans = holders.length - 1;
+  const span = Math.min(Math.floor(t * spans), spans - 1);
+  const [from, to] = [holders[span], holders[span + 1]];
+  const share = t * spans - span;
+  out.lerpVectors(from, to, share);
+  out.y -= Math.sin(share * Math.PI) * SAG * from.distanceTo(to);
+  return out;
 }
 
 function createReinGeometry() {

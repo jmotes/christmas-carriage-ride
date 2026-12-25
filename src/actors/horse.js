@@ -9,9 +9,10 @@ import { addHarness } from './harness.js';
 import { bonesByName } from './posing.js';
 import { vec3, worldPosition, worldRotation } from './vectors.js';
 
-const MODEL_SCALE = 0.01; // the models are made in centimeters
+// The model is made in centimeters and stands 155 at the withers, which overpowers the carriage. This makes it 143.
+const MODEL_SCALE = 0.0092;
 
-const BREATH = { x: 0, y: 1.62, z: -1.55, k: 0.12 };
+const BREATH = { x: 0, y: 1.49, z: -1.43, k: 0.12 };
 const BREATH_PUFFS = 9;
 const BREATH_COLOR = '.62,.66,.75';
 
@@ -19,18 +20,18 @@ const BREATH_COLOR = '.62,.66,.75';
 const FROST_GLSL = /* glsl */ `
   float frostPatches = vn(vLp * 60.) - .5;
   float frost = smoothstep(.72, .95, vWn.y + .25 * frostPatches);
-  float frostGrain = step(.46, vn(vLp * 210.));
-  diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.8, .84, .9), frost * .32 * frostGrain);
+  float frostGrain = smoothstep(.25, .75, vn(vLp * 120.));
+  diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.8, .84, .9), frost * .07 * frostGrain);
 `;
 
 const makeCoatMaterial = () =>
   weathered(
     new THREE.MeshStandardMaterial({
       map: loadTexture('rig/horse_d.webp'),
-      bumpMap: loadTexture('rig/horse_b.webp', { srgb: false }),
-      bumpScale: 1.5,
-      roughness: 0.52,
-      color: '#c9b9ac',
+      normalMap: loadTexture('rig/horse_n.webp', { srgb: false }),
+      roughnessMap: loadTexture('rig/horse_a.webp', { srgb: false }),
+      aoMap: loadTexture('rig/horse_a.webp', { srgb: false }),
+      roughness: 1.15,
     }),
     { unit: MODEL_SCALE, macro: 0.18, extra: FROST_GLSL, noOcc: true },
   );
@@ -118,10 +119,10 @@ function poseNeckAndTail(turnBone, { phase, trot, effort, twicePerStride }, stee
   turnBone('Spine1', 0, sway * 0.018);
 
   const wag = Math.sin(time * 1.3) * 0.08 + Math.sin(time * 0.47) * 0.07 + sway * 0.08;
-  turnBone('Tail', 0.78 - trot * 0.28 + 0.03 * twicePerStride(0.1) * effort, wag);
-  turnBone('Tail1', 0.42 - trot * 0.06, wag);
-  turnBone('Tail2', 0.16 + trot * 0.08, wag);
-  turnBone('Tail3', 0.06 + trot * 0.06, wag);
+  turnBone('Tail', -trot * 0.28 + 0.03 * twicePerStride(0.1) * effort, wag);
+  turnBone('Tail1', -trot * 0.06, wag);
+  turnBone('Tail2', trot * 0.08, wag);
+  turnBone('Tail3', trot * 0.06, wag);
 }
 
 /**
@@ -130,6 +131,7 @@ function poseNeckAndTail(turnBone, { phase, trot, effort, twicePerStride }, stee
  * `pose(phase, speed, steer, time)` moves it to a point in its stride (`phase` counts whole
  * strides, `speed` is in m/s, `steer` is 1 for full left and -1 for full right) and returns the
  * hooves that just landed as `{ x, z, leg }`.
+ * `reinRings` is described at `addHarness`.
  * `bitPosition(side)` is the world position of a bit ring, `side` being -1 or 1.
  */
 export async function makeHorse() {
@@ -141,7 +143,7 @@ export async function makeHorse() {
   const bone = (name) => bones[`horse_${name}`];
 
   const skin = readSkin(root);
-  addHarness(skin, bone);
+  const reinRings = addHarness(skin, bone);
   const bitInHead = addBridle(skin, bone);
 
   body.rotation.y = Math.PI;
@@ -164,6 +166,7 @@ export async function makeHorse() {
     breath,
     head,
     gait,
+    reinRings,
     bitPosition(side) {
       const heading = group.rotation.y;
       return worldPosition(head).add(
