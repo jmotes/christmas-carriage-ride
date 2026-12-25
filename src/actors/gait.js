@@ -40,7 +40,7 @@ const LANDING_BEHIND = {
 };
 
 // The top of the shoulders, in meters
-const WITHERS = { height: 1.25, aheadOfMiddle: 0.45, aheadOfCroup: 1.17 };
+const WITHERS = { height: 1.15, aheadOfMiddle: 0.41, aheadOfCroup: 1.08 };
 
 const JUMP_DISTANCE = 0.9; // moving further than this in one frame means the horse was placed anew
 const MISPLACED_DISTANCE = 0.06; // a standing horse steps a hoof back when it is further out

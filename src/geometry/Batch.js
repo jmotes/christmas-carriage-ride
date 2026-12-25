@@ -3,6 +3,7 @@ import { color, transform } from '../core/math.js';
 import { SNOW_COLOR, UNLIT_MATERIALS, materials } from '../materials/materials.js';
 import { boxGeometry } from './boxGeometry.js';
 import { geometryFrom, loftGeometry, moundGeometry } from './shapes.js';
+import { splitLongEdges } from './splitLongEdges.js';
 
 // Boxes of these materials keep sharp edges: they join up into larger walls, or are too soft or bright to show a bevel.
 const SHARP_EDGED = /brick|clap|rubble|slate|plank|snow|glass|room|glow|stain|water/;
@@ -11,6 +12,13 @@ const MAX_BEVEL = 0.012;
 
 // Glass is drawn after the solid things behind it.
 const GLASS_RENDER_ORDER = 3;
+
+// Farthest distance in meters between two points with baked light. Walls show shadows best; trim is mostly narrow
+// strips, where points add up quickly. Anything not listed is fine enough already or not lit by baked light.
+const LIGHT_SPACING = [
+  [/^(brick|clap|snow|rubble)/, 0.4],
+  [/^(paint|stone|slate|plank|oak|iron|bark|sign|dirt)/, 1.4],
+];
 
 const cachedShapes = {};
 
@@ -254,6 +262,19 @@ export class Batch {
    */
   moulding(material, tint, width, profile, x = 0, y = 0, z = 0) {
     return this.add(material, mouldingGeometry(width, profile), tint, transform(x, y, z));
+  }
+
+  /**
+   * Adds points to large faces, so that baked light has somewhere to go.
+   */
+  makeRoomForLight() {
+    for (const name in this.parts) {
+      const spacing = LIGHT_SPACING.find(([names]) => names.test(name));
+      if (spacing) {
+        splitLongEdges(this.parts[name], spacing[1]);
+      }
+    }
+    return this;
   }
 
   /**

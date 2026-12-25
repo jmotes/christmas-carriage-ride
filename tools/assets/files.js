@@ -7,9 +7,16 @@ export const RAW_ROOT = '/assets-raw/';
 /**
  * Saves a file into `public/assets` and returns its path and size for the log.
  */
-export async function saveFile(path, body) {
+export const saveFile = (path, body) => sendFile('/__save/', path, body);
+
+/**
+ * Saves a file into `assets-raw`, for another tool to work on.
+ */
+export const saveRawFile = (path, body) => sendFile('/__save-raw/', path, body);
+
+async function sendFile(address, path, body) {
   const blob = body instanceof Blob ? body : new Blob([body]);
-  const response = await fetch(`/__save/${path}`, { method: 'PUT', body: blob });
+  const response = await fetch(address + path, { method: 'PUT', body: blob });
   if (!response.ok) throw new Error(`Could not save ${path}`);
   return `${path} (${Math.round(blob.size / 1024)} KB)`;
 }

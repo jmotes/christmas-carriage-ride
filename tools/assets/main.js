@@ -1,6 +1,6 @@
 import { bakeBoughs } from './boughs.js';
 import { bakeCarols } from './carols.js';
-import { bakeHorse, bakeMoves, bakePeople } from './characters.js';
+import { bakeMoves, bakePeople } from './characters.js';
 import { bakeHoofbeats } from './hoofbeats.js';
 import { bakeProps } from './props.js';
 import { bakeTextures } from './textures.js';
@@ -8,7 +8,6 @@ import { bakeTextures } from './textures.js';
 const STEPS = {
   Textures: bakeTextures,
   Boughs: bakeBoughs,
-  Horse: bakeHorse,
   People: bakePeople,
   Movements: bakeMoves,
   Props: bakeProps,

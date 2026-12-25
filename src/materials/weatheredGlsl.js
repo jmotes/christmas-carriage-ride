@@ -1,5 +1,6 @@
 import { IS_LITE } from '../core/device.js';
 import { BLOCKER_COUNT, LAMP_COUNT } from '../core/uniforms.js';
+import { BRIGHTEST } from '../scene/surfaceLight.js';
 import { NOISE_GLSL, SOFT_LIGHT_GLSL } from './glsl.js';
 
 // Pieces of shader that `weathered` puts in or after the three.js chunk each one is named for.
@@ -13,6 +14,9 @@ const when = (condition, glsl) => (condition ? glsl : '');
 
 export const vertexDeclarations = ({ bough }) => /* glsl */ `
 varying vec3 vWp, vWn, vLp;
+// See scene/surfaceLight.js. Meshes without it read (0, 0, 0, 1)
+attribute vec4 surfaceLight;
+varying vec4 vSurfaceLight;
 ${when(
   bough,
   /* glsl */ `
@@ -28,6 +32,7 @@ vec4 instancePosition = vec4(transformed, 1.0);
 #endif
 vWp = (modelMatrix * instancePosition).xyz;
 vLp = position * float(${unit});
+vSurfaceLight = vec4(surfaceLight.rgb * surfaceLight.rgb * ${BRIGHTEST.toFixed(1)}, surfaceLight.a);
 vWn = inverseTransformDirection(transformedNormal, viewMatrix);
 ${when(
   bough,
@@ -44,6 +49,7 @@ transformed.x *= 1.0
 
 export const fragmentDeclarations = ({ bough, pars }) => /* glsl */ `
 varying vec3 vWp, vWn, vLp;
+varying vec4 vSurfaceLight;
 uniform float time, wet;
 uniform vec4 lamps[${LAMP_COUNT}], occ[${BLOCKER_COUNT}];
 ${when(
@@ -167,7 +173,8 @@ export const gasLamps = ({ noOcc }) => /* glsl */ `
     if (lamps[i].w <= 0.0 || distanceSquared > LAMP_REACH_SQUARED) continue;
     float lampDistance = sqrt(distanceSquared);
     vec3 lampDirection = toLamp / lampDistance;
-    float unblocked = 1.0;
+    // The last lamp is the carriage's, which moves, so nothing is known about its shadows
+    float unblocked = i == ${LAMP_COUNT - 1} ? 1.0 : vSurfaceLight.a;
     ${when(!noOcc && !IS_LITE, LAMP_BLOCKERS)}
     float fade = 1.0 - distanceSquared / LAMP_REACH_SQUARED;
     IncidentLight lampLight;
@@ -189,7 +196,17 @@ export const BAKED_LIGHT = /* glsl */ `
   float bakedBrightness;
   #if defined( RE_IndirectDiffuse )
     // Look up a little way off the surface, clear of grid points inside the wall
-    irradiance += softLight(vWp + normalize(vWn) * 0.55, wN, bakedBrightness);
+    vec3 gridPosition = vWp + normalize(vWn) * 0.55;
+    vec3 fromGrid = softLight(gridPosition, wN, bakedBrightness);
+    float onSurface = dot(vSurfaceLight.rgb, vec3(0.3, 0.59, 0.11));
+    if (onSurface > 0.0) {
+      // Light baked onto the surface knows its shadows but not its bumps: those still come from the grid
+      vec3 fromGridFlat = softLight(gridPosition, normalize(vWn), bakedBrightness);
+      irradiance += vSurfaceLight.rgb * clamp(fromGrid / max(fromGridFlat, 0.0001), 0.4, 2.0);
+      bakedBrightness = onSurface;
+    } else {
+      irradiance += fromGrid;
+    }
   #endif
   #if defined( USE_ENVMAP ) && defined( RE_IndirectSpecular )
     radiance += getIBLRadiance(geometryViewDir, geometryNormal, material.roughness)

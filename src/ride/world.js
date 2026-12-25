@@ -9,18 +9,15 @@ import {
 import { loadJson, loading } from '../core/assets.js';
 import { IS_LITE } from '../core/device.js';
 import { setLightGrid } from '../core/uniforms.js';
+import { letPageDraw, wait } from '../core/wait.js';
 import { makeMoon, makeSky } from '../scene/sky.js';
+import { litMeshes, setSurfaceLight, unpackSurfaceLight } from '../scene/surfaceLight.js';
 import { CHOIR, buildTown, groundHeight } from '../town/town.js';
 
 const SIGN_FONT = '62px "Goudy Bookletter 1911"';
 const FONT_TIMEOUT = 2500; // milliseconds
 const LITE_SNOWFLAKES = 3500;
 const HORSE_BREATH_STRENGTH = 2.2;
-
-const wait = (milliseconds) => new Promise((resolve) => setTimeout(resolve, milliseconds));
-
-// Lets the page draw its loading bar between two heavy steps
-const letPageDraw = () => wait(16);
 
 /**
  * Waits for the font painted onto the shop signs, but not for long: a substitute beats a stalled page.
@@ -47,6 +44,7 @@ export function createStage() {
 export async function loadWorld(scene) {
   // Start both downloads now; they arrive while the town is being built
   const lightGrid = loadJson('light.json');
+  const surfaceLight = loadJson('surfaceLight.json');
   const people = loadPeople();
   await letPageDraw();
   const town = await buildTown(scene);
@@ -58,7 +56,9 @@ export async function loadWorld(scene) {
   await letPageDraw();
   const townsfolk = makeTownsfolk(scene, CHOIR, groundHeight);
   await Promise.all(loading.jobs);
-  setLightGrid(decodeHalfFloats((await lightGrid).d));
+  setLightGrid(new Uint16Array(decodeBase64((await lightGrid).d).buffer));
+  const zipped = decodeBase64((await surfaceLight).d);
+  setSurfaceLight(litMeshes(town), await unpackSurfaceLight(zipped));
 
   horse.breath.material.uniforms.o.value = HORSE_BREATH_STRENGTH;
   if (IS_LITE) {
@@ -67,7 +67,5 @@ export async function loadWorld(scene) {
   return { town, horse, carriage, townsfolk };
 }
 
-function decodeHalfFloats(base64) {
-  const bytes = Uint8Array.from(atob(base64), (character) => character.charCodeAt(0));
-  return new Uint16Array(bytes.buffer);
-}
+const decodeBase64 = (base64) =>
+  Uint8Array.from(atob(base64), (character) => character.charCodeAt(0));

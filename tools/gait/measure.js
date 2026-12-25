@@ -22,7 +22,7 @@ export function measureGait(horse, speed) {
       hooves[i].getWorldPosition(position);
       const before = previous[i];
       // Once the heel lifts the hoof rolls over its toe, so its bone is meant to move
-      const planted = !leg.swinging && leg.heel < 0.01;
+      const planted = !leg.swinging && leg.heel === 0;
       if (settled) {
         if (planted && before.planted) {
           slip = Math.max(slip, position.distanceTo(before.position) * stepsPerSecond);

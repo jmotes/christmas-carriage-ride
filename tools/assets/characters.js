@@ -53,14 +53,6 @@ function loadFbx(path) {
   return new FBXLoader(manager).loadAsync(RAW_ROOT + path);
 }
 
-export function bakeHorse() {
-  const folder = 'rocketbox/Animals/Horse_Brown_01/';
-  return bakeCharacter('horse', `${folder}Export/Horse_Brown_01.fbx`, [
-    { source: `${folder}Textures/horse_brown_color.tga`, suffix: 'd', size: 2048, quality: 0.82 },
-    { source: `${folder}Textures/horse_brown_bump.tga`, suffix: 'b', size: 1024, quality: 0.8 },
-  ]);
-}
-
 export async function bakePeople() {
   const saved = [];
   for (const name of PEOPLE) saved.push(...(await bakePerson(name)));

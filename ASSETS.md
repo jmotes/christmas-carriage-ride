@@ -1,6 +1,6 @@
 # Assets: sources and licenses
 
-Original downloads total 741 MB and are kept in `assets-raw/`, which is not committed. The File column is the path inside that folder. The scripts in `tools/` turn them into the small files in `public/assets/`.
+Original downloads total 824 MB and are kept in `assets-raw/`, which is not committed. The File column is the path inside that folder. The scripts in `tools/` turn them into the small files in `public/assets/`.
 
 ## Poly Haven: materials, props, trees, sky
 
@@ -101,16 +101,18 @@ License: CC0 (free for any use, no credit needed). 92 files, 119.9 MB.
 | model/pine_sapling_small/textures/pine_sapling_small_twig_nor_gl_1k.jpg | 0.69 | https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/pine_sapling_small/pine_sapling_small_twig_nor_gl_1k.jpg |
 | sky/moonrise.hdr | 1.27 | https://dl.polyhaven.org/file/ph-assets/HDRIs/hdr/1k/qwantani_moonrise_puresky_1k.hdr |
 
-## Microsoft Rocketbox: horse, people, movement
+## Realistic Heavy Draft Horse: the horse
 
-License: MIT (free for any use; the license notice must travel with it). 60 files, 604.4 MB.
+License: CC BY 4.0, credit required. 6 files, 120.7 MB. Sketchfab asks you to sign in to download it: choose the glTF format and unpack it into `assets-raw/draft-horse/`. `npm run horse` turns it into the horse in the ride.
+
+"Realistic Heavy Draft Horse - Feathered Legs" (https://sketchfab.com/3d-models/realistic-heavy-draft-horse-feathered-legs-5d405ae9ba7c4067aa8868b46a0f2610) by Pigcraft (https://sketchfab.com/s8819296), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Changed for this ride: fewer triangles, new textures made from the original ones, and a skeleton.
+
+## Microsoft Rocketbox: people, movement
+
+License: MIT (free for any use; the license notice must travel with it). 56 files, 566.3 MB.
 
 | File | MB | Source |
 |---|---|---|
-| rocketbox/Animals/Horse_Brown_01/Export/Horse_Brown_01.fbx | 0.39 | https://raw.githubusercontent.com/microsoft/Microsoft-Rocketbox/master/Assets/Animals/Horse_Brown_01/Export/Horse_Brown_01.fbx |
-| rocketbox/Animals/Horse_Brown_01/Textures/horse_brown_bump.tga | 12.58 | https://raw.githubusercontent.com/microsoft/Microsoft-Rocketbox/master/Assets/Animals/Horse_Brown_01/Textures/horse_brown_bump.tga |
-| rocketbox/Animals/Horse_Brown_01/Textures/horse_brown_color.tga | 12.58 | https://raw.githubusercontent.com/microsoft/Microsoft-Rocketbox/master/Assets/Animals/Horse_Brown_01/Textures/horse_brown_color.tga |
-| rocketbox/Animals/Horse_Brown_01/Textures/horse_brown_specular.tga | 12.58 | https://raw.githubusercontent.com/microsoft/Microsoft-Rocketbox/master/Assets/Animals/Horse_Brown_01/Textures/horse_brown_specular.tga |
 | rocketbox/Avatars/Adults/Female_Adult_02/Export/Female_Adult_02_facial.fbx | 2.05 | https://raw.githubusercontent.com/microsoft/Microsoft-Rocketbox/master/Assets/Avatars/Adults/Female_Adult_02/Export/Female_Adult_02_facial.fbx |
 | rocketbox/Avatars/Adults/Female_Adult_02/Textures/f002_body_color.tga | 12.58 | https://raw.githubusercontent.com/microsoft/Microsoft-Rocketbox/master/Assets/Avatars/Adults/Female_Adult_02/Textures/f002_body_color.tga |
 | rocketbox/Avatars/Adults/Female_Adult_02/Textures/f002_body_normal.tga | 12.58 | https://raw.githubusercontent.com/microsoft/Microsoft-Rocketbox/master/Assets/Avatars/Adults/Female_Adult_02/Textures/f002_body_normal.tga |

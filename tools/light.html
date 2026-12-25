@@ -10,10 +10,17 @@
   <body>
     <h1>Bake the light</h1>
     <p>
-      Works out how lamplight, moonlight and snow light spread through the scene, and overwrites
-      <code>public/assets/light.json</code>. Run it after moving buildings, lamps or trees.
+      How lamplight, moonlight and snow light spread through the scene is worked out in Blender. Do
+      this after moving buildings, lamps or trees:
     </p>
-    <button id="bake" disabled>Bake</button>
+    <ol>
+      <li>Save the scene for Blender. It goes into <code>assets-raw/light</code>.</li>
+      <li>
+        Run <code>npm run bake</code>, which overwrites <code>light.json</code> and
+        <code>surfaceLight.json</code> in <code>public/assets</code>.
+      </li>
+    </ol>
+    <button id="save" disabled>Save the scene</button>
     <pre id="log">Building the scene…</pre>
     <script type="module" src="/tools/light/main.js"></script>
   </body>

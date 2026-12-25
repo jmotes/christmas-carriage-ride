@@ -11,6 +11,8 @@
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview",
+    "bake": "blender --background --python tools/light/bake.py",
+    "horse": "blender --background --python tools/horse/rig.py",
     "lint": "eslint .",
     "format": "prettier --write ."
   },

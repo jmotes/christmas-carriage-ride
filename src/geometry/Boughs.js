@@ -76,14 +76,24 @@ export class Boughs {
   }
 
   /**
+   * Takes away the boughs added last, until `count` are left.
+   */
+  cutBackTo(count) {
+    this.matrices.length = count;
+    this.tiles.length = count * 4;
+    this.tints.length = count * 3;
+  }
+
+  /**
    * Adds a tree standing at x, y, z. `spread` is its radius as a share of its height.
    */
   tree(x, y, z, height, spread = 0.34, density = 1) {
     const maxRadius = height * spread;
-    const count = Math.round((height * 34 + 50) * density * (IS_LITE ? 0.5 : 1));
+    const count = Math.round((height * 34 + 50) * density);
     const direction = new THREE.Vector3();
     const position = new THREE.Vector3();
     for (let i = 0; i < count; i++) {
+      const boughsBefore = this.matrices.length;
       // 0 at the lowest branches, 1 at the top
       const t = Math.pow(i / count, 1.25);
       const angle = i * GOLDEN_ANGLE + random(-0.3, 0.3);
@@ -104,6 +114,11 @@ export class Boughs {
         position.z += Math.sin(angle) * radius * 0.3;
         position.y += lift * radius * 0.3;
         this.add(position, direction, length * 0.72, random(-0.8, 0.8), 1.2, 0.9);
+      }
+      // Phones get half the boughs. The other half is made and thrown away, because it uses up random numbers: without
+      // that, all that is built later would come out differently and no longer fit the baked light.
+      if (IS_LITE && i % 4 > 1) {
+        this.cutBackTo(boughsBefore);
       }
     }
     // Two crossed boughs form the tip

@@ -11,7 +11,7 @@ import { createHoofbeats } from './ride/hoofbeats.js';
 import { createHorseAndCarriage } from './ride/horseAndCarriage.js';
 import { keepPlaceOnReload } from './ride/hotReload.js';
 import { createLampLight } from './ride/lampLight.js';
-import { showLoadingProgress, showReady } from './ride/loadingScreen.js';
+import { showLoadingProgress, showPreparing, showReady } from './ride/loadingScreen.js';
 import { page } from './ride/page.js';
 import { createPerformers } from './ride/performance.js';
 import { createReflections } from './ride/reflections.js';
@@ -23,6 +23,7 @@ import { createRouteMarker } from './ride/routeMarker.js';
 import { createSoundscape } from './ride/soundscape.js';
 import { createRide, placeOnRoute } from './ride/state.js';
 import { createTracks } from './ride/tracks.js';
+import { compileShaders, sendTexturesToGpu } from './ride/warmUp.js';
 import { createStage, loadSignFont, loadWorld } from './ride/world.js';
 import { FinishPass } from './scene/FinishPass.js';
 
@@ -63,10 +64,6 @@ const soundscape = createSoundscape({ ride, camera, carriage });
 const finishPass = new FinishPass(renderer, { samples: IS_LITE ? 2 : 4, ao: !IS_LITE });
 const resolution = createResolution({ renderer, finishPass, camera });
 
-// --- Connect ---
-connectControls(ride, routeMarker.stopButtons);
-keepPlaceOnReload(ride);
-
 function advance(dt) {
   drive(ride, dt);
   horseAndCarriage.update(dt);
@@ -78,7 +75,9 @@ function advance(dt) {
 // --- Start ---
 // Horse and carriage take their places before anything is drawn
 advance(0.001);
-const reflections = createReflections({
+await sendTexturesToGpu(renderer, (share) => showPreparing(share * 0.4));
+let preparedShare = 0.4;
+const reflections = await createReflections({
   renderer,
   scene,
   sky,
@@ -88,6 +87,11 @@ const reflections = createReflections({
   carriage,
   townsfolk,
   lampLight,
+  prepareShaders: async () => {
+    await compileShaders(renderer, finishPass, scene, camera);
+    preparedShare += 0.25;
+    showPreparing(preparedShare);
+  },
 });
 const frameLoop = createFrameLoop({
   ride,
@@ -106,6 +110,10 @@ const frameLoop = createFrameLoop({
   reflections,
 });
 frameLoop.drawFrame(performance.now());
+
+// --- Connect ---
+connectControls(ride, routeMarker.stopButtons);
+keepPlaceOnReload(ride);
 
 // For looking around in the browser console
 window.ride = {

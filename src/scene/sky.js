@@ -4,7 +4,7 @@ import { NOISE_GLSL } from '../materials/glsl.js';
 
 const SKY_RADIUS = 900;
 
-const MOON_DIRECTION = new THREE.Vector3(-0.52, 0.62, 0.42).normalize();
+export const MOON_DIRECTION = new THREE.Vector3(-0.52, 0.62, 0.42).normalize();
 const MOON_DISTANCE = 70;
 // Half the width of the square around the camera that gets moon shadows, in meters.
 const SHADOW_REACH = 26;
