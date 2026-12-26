@@ -1,14 +1,15 @@
 import * as THREE from 'three';
-import { lerp, smoothstep } from '../core/math.js';
-import { TRACK_MAP, roadX } from '../core/road.js';
+import { clamp, lerp, smoothstep } from '../core/math.js';
+import { TRACK_MAP, openTrackUv, roadX } from '../core/road.js';
+import { uniforms } from '../core/uniforms.js';
 import { addCountryGround } from '../country/country.js';
 import { geometryFrom, gridGeometry } from '../geometry/shapes.js';
 import { groundAt, squareAmount, townAmount, unevenness } from './ground.js';
 import { makeGroundMaterial } from './groundMaterial.js';
-import { CURB_X } from './layout.js';
+import { CURB_X, ROAD_STRIP_HALF_WIDTH } from './layout.js';
 
 // The road strip is a grid that follows the bends. Row 0 is at the near end, behind the start.
-const HALF_WIDTH = 9.45;
+const HALF_WIDTH = ROAD_STRIP_HALF_WIDTH;
 const COLUMNS = 200;
 const COLUMN_WIDTH = (HALF_WIDTH * 2) / COLUMNS;
 const ROW_LENGTH = 124 / 640;
@@ -25,15 +26,17 @@ const columnX = (column, z) => offsetFromRoad(column) + roadX(z);
  */
 export function addGround(scene) {
   const samples = sampleRoadStrip();
-  const material = makeGroundMaterial();
+  const material = makeGroundMaterial(uniforms.track);
   for (let row = 0; row < ROWS; row += ROWS_PER_MESH) {
     const geometry = roadStripGeometry(row, Math.min(ROWS, row + ROWS_PER_MESH), samples);
     const mesh = addGroundMesh(scene, geometry, material);
     mesh.userData = { z0: rowZ(row), z1: rowZ(row + ROWS_PER_MESH) };
   }
-  addCountryGround(scene, material);
-  addGroundMesh(scene, fieldGeometry(9.44, 125), material);
-  addGroundMesh(scene, fieldGeometry(-125, -9.44), material);
+  const openMaterial = makeGroundMaterial(uniforms.openTrack);
+  addCountryGround(scene, openMaterial);
+  for (const [fromX, toX] of FIELDS) {
+    addGroundMesh(scene, fieldGeometry(fromX, toX), openMaterial);
+  }
 }
 
 function addGroundMesh(scene, geometry, material) {
@@ -123,23 +126,63 @@ function gridTriangles(rows) {
   return triangles;
 }
 
+// [from x, to x] of the open fields beside the square and behind the shops, and how finely they are shaped
+const FIELDS = [
+  [9.44, 125],
+  [-125, -9.44],
+];
+const HILLS_START_Z = -74;
+// From behind the town hall to a little past the first hills, where the last row slips under them
+const [FIELD_NEAR_Z, FIELD_FAR_Z] = [41.7, -75.36];
+const FIELD_COLUMNS = 60;
+const FIELD_ROWS = 86;
+
 /**
- * Open, gently rolling snow beside the square, between two x positions.
+ * Height of the open, gently rolling snow beside the square.
  */
+function fieldVertexHeight(x, z) {
+  const isUnderHills = z < HILLS_START_Z - 0.5;
+  // Levels out where the hills begin, so that the two meet
+  const rolling = smoothstep(9.4, 16, Math.abs(x)) * smoothstep(HILLS_START_Z, -64, z);
+  const hills = 0.12 * Math.sin(x * 0.31 + z * 0.17) + 0.1 * Math.sin(z * 0.43);
+  return 0.2 + 0.03 * unevenness(x * 0.5, z * 0.5) + rolling * hills - (isUnderHills ? 0.25 : 0);
+}
+
 function fieldGeometry(x0, x1) {
-  const [nearZ, farZ] = [-25, -74];
   const surfaces = [];
-  const geometry = gridGeometry(60, 36, (u, v) => {
+  const trackUvs = [];
+  const geometry = gridGeometry(FIELD_COLUMNS, FIELD_ROWS, (u, v) => {
     const x = lerp(x0, x1, u);
-    const z = lerp(farZ, nearZ, v);
-    const rolling = smoothstep(9.4, 16, Math.max(Math.abs(x), -z - 74));
-    const hills = 0.12 * Math.sin(x * 0.31 + z * 0.17) + 0.1 * Math.sin(z * 0.43);
+    const z = lerp(FIELD_FAR_Z, FIELD_NEAR_Z, v);
     surfaces.push(0.2, 0, 1);
-    return [x, 0.2 + 0.03 * unevenness(x * 0.5, z * 0.5) + rolling * hills, z];
+    trackUvs.push(...openTrackUv(x, z));
+    return [x, fieldVertexHeight(x, z), z];
   });
-  // Nothing drives here: -1 keeps the fields outside the track texture.
-  const trackUvs = new Float32Array((surfaces.length / 3) * 2).fill(-1);
   return withGroundAttributes(geometry, surfaces, trackUvs);
+}
+
+/**
+ * Height of the fields as they are drawn: straight between the points of their grid.
+ */
+export function fieldHeightAt(x, z) {
+  const [x0, x1] = FIELDS[x > 0 ? 0 : 1];
+  const column = clamp(((x - x0) / (x1 - x0)) * FIELD_COLUMNS, 0, FIELD_COLUMNS - 0.001);
+  const row = clamp(
+    ((z - FIELD_FAR_Z) / (FIELD_NEAR_Z - FIELD_FAR_Z)) * FIELD_ROWS,
+    0,
+    FIELD_ROWS - 0.001,
+  );
+  const [i, j] = [Math.floor(column), Math.floor(row)];
+  const heightAt = (c, r) =>
+    fieldVertexHeight(
+      lerp(x0, x1, c / FIELD_COLUMNS),
+      lerp(FIELD_FAR_Z, FIELD_NEAR_Z, r / FIELD_ROWS),
+    );
+  return lerp(
+    lerp(heightAt(i, j), heightAt(i + 1, j), column - i),
+    lerp(heightAt(i, j + 1), heightAt(i + 1, j + 1), column - i),
+    row - j,
+  );
 }
 
 /**

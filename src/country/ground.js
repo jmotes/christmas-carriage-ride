@@ -1,6 +1,6 @@
 import * as THREE from 'three';
-import { lerp, smoothstep } from '../core/math.js';
-import { roadHeight, roadX } from '../core/road.js';
+import { clamp, lerp, smoothstep } from '../core/math.js';
+import { openTrackUv, roadHeight, roadX } from '../core/road.js';
 import { geometryFrom } from '../geometry/shapes.js';
 import {
   BRIDGE,
@@ -188,6 +188,52 @@ function hillIndices(side) {
   return indices;
 }
 
+const hillRowZ = (row) => lerp(HILLS_START_Z, HILLS_END_Z, row / HILL_ROWS);
+
+/**
+ * [height of the snow, its depth, how far out of town] at a point of the hills.
+ */
+function hillVertex(x, z) {
+  const [height, depth] = countryGroundAt(x, z);
+  const inCountry = smoothstep(-74, -86, z);
+  const townHeight = 0.2 + 0.03 * bumps(x * 0.5, z * 0.5);
+  return [lerp(townHeight, height, inCountry), lerp(0.2, depth, inCountry), inCountry];
+}
+
+/**
+ * Height of the hills as they are drawn: straight between the points of their grid.
+ */
+export function hillHeightAt(x, z) {
+  const row = clamp(
+    ((z - HILLS_START_Z) / (HILLS_END_Z - HILLS_START_Z)) * HILL_ROWS,
+    0,
+    HILL_ROWS - 0.001,
+  );
+  const nearRow = Math.floor(row);
+  const nearX = roadX(hillRowZ(nearRow));
+  const farX = roadX(hillRowZ(nearRow + 1));
+  const offset = x - lerp(nearX, farX, row - nearRow);
+  const side = Math.sign(offset);
+  let column = 1;
+  while (column < HILL_COLUMNS - 1 && hillColumnOffset(column + 1) < Math.abs(offset)) {
+    column++;
+  }
+  const inner = hillColumnOffset(column);
+  const outer = hillColumnOffset(column + 1);
+  const outward = clamp((Math.abs(offset) - inner) / (outer - inner), 0, 1);
+  const heightInRow = (middleX, z) =>
+    lerp(
+      hillVertex(middleX + side * inner, z)[0],
+      hillVertex(middleX + side * outer, z)[0],
+      outward,
+    );
+  return lerp(
+    heightInRow(nearX, hillRowZ(nearRow)),
+    heightInRow(farX, hillRowZ(nearRow + 1)),
+    row - nearRow,
+  );
+}
+
 /**
  * One side's hills. `side` is -1 for left of the road, 1 for right.
  */
@@ -196,23 +242,21 @@ function hillGeometry(side) {
   const snow = [];
   const trackUvs = [];
   for (let row = 0; row <= HILL_ROWS; row++) {
-    const z = lerp(HILLS_START_Z, HILLS_END_Z, row / HILL_ROWS);
-    const inCountry = smoothstep(-74, -86, z);
+    const z = hillRowZ(row);
     for (let column = 0; column <= HILL_COLUMNS; column++) {
       const offset = side * hillColumnOffset(column);
       const x = roadX(z) + offset;
-      const [height, depth] = countryGroundAt(x, z);
-      const townHeight = 0.2 + 0.03 * bumps(x * 0.5, z * 0.5);
+      const [height, depth, inCountry] = hillVertex(x, z);
       const tuck = column ? 0 : 0.08;
-      positions.push(x, lerp(townHeight, height, inCountry) - tuck, z);
-      snow.push(lerp(0.2, depth, inCountry), 0, 1 - inCountry);
-      trackUvs.push(offset < 0 ? -1 : 2, 0.5);
+      positions.push(x, height - tuck, z);
+      snow.push(depth, 0, 1 - inCountry);
+      trackUvs.push(...openTrackUv(x, z));
     }
   }
   const uvs = new Array((positions.length / 3) * 2).fill(0);
   const geometry = geometryFrom(positions, null, uvs, hillIndices(side));
   // Read by the ground shader in town.js. aS: snow depth, sidewalk (0..1), paved (1) or dirt (0).
-  // aT: place in the wheel-track texture, here off its edge because nothing drives on the hills.
+  // aT: place in the texture of tracks on open ground.
   geometry.setAttribute('aS', new THREE.Float32BufferAttribute(snow, 3));
   geometry.setAttribute('aT', new THREE.Float32BufferAttribute(trackUvs, 2));
   return geometry;

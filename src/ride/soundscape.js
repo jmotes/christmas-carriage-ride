@@ -110,7 +110,7 @@ export function createSoundscape({ ride, camera, carriage }) {
    * The hollow roll of the wheels while the carriage is on the bridge.
    */
   function rumbleOnBridge() {
-    const onBridge = insideBridge(carriage.group.position.z);
+    const onBridge = insideBridge(carriage.group.position.x, carriage.group.position.z);
     const volume = onBridge * clamp(Math.abs(ride.speed) / 2.6, 0, 1.4) * 0.16;
     ride.sound?.hooves.setBridgeRumble(volume);
   }

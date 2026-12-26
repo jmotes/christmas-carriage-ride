@@ -61,7 +61,7 @@ function addWalk(tracks, points) {
 function addEarlierCarriages(tracks) {
   for (let i = 40; i < ROUTE.length - 1; i++) {
     const { x, z, heading } = ROUTE[i];
-    if (insideBridge(z) > 0.5) {
+    if (insideBridge(x, z) > 0.5) {
       continue;
     }
     if (z < RUTS_START_Z) {

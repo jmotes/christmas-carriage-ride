@@ -31,15 +31,36 @@ const isHeld = (ride, control) => ride.keysHeld[control] || ride.padsHeld[contro
 /**
  * Moves the horse along the road for `dt` seconds. Only the numbers in `ride` change here, not the scene.
  */
-export function drive(ride, dt) {
+export function drive(ride, dt, ownPath) {
+  if (ride.ownPath) {
+    driveOwnPath(ride, dt, ownPath);
+  } else {
+    driveAlongRoute(ride, dt);
+  }
+  ride.strides += (Math.abs(ride.speed) * dt) / strideLength(ride.speed);
+}
+
+function driveOwnPath(ride, dt, ownPath) {
   updateSpeed(ride, dt);
+  // Pulling up before an obstacle takes a moment, like slowing down for the bridge
+  const limit = ownPath.speedLimit();
+  if (ride.speed > limit) {
+    ride.speed = Math.max(limit, ride.speed - 5 * dt);
+  }
+  const steeringInput = smoothSteering(ride, dt);
+  ownPath.move({ steeringInput, isPushing: isDriving(ride) && isHeld(ride, 'faster') }, dt);
+  ride.routeIndex = nearestRouteIndex(ride.x, ride.z);
+}
+
+function driveAlongRoute(ride, dt) {
+  updateSpeed(ride, dt);
+  keepToRoute(ride);
   ride.routeIndex = nearestRouteIndex(ride.x, ride.z, ride.routeIndex - 15, ride.routeIndex + 15);
   moveHorse(ride, dt);
   const turnRate =
     (ride.speed / CARRIAGE_FOLLOW_LENGTH) *
     Math.sin(wrapAngle(ride.heading - ride.carriageHeading));
   ride.carriageHeading += clamp(turnRate, -1.2, 1.2) * dt;
-  ride.strides += (Math.abs(ride.speed) * dt) / strideLength(ride.speed);
 }
 
 function updateSpeed(ride, dt) {
@@ -55,7 +76,7 @@ function updateSpeed(ride, dt) {
   }
 
   // A horse arriving too fast slows down gradually
-  const topSpeed = isCarefulStretch(ride.z)
+  const topSpeed = isCarefulStretch(ride)
     ? Math.max(CAREFUL_SPEED, ride.speed - 2.4 * dt)
     : TOP_SPEED;
   ride.speed = clamp(ride.speed, -TOP_BACKING_SPEED, topSpeed);
@@ -63,6 +84,12 @@ function updateSpeed(ride, dt) {
   if (!driving) {
     ride.speed = Math.max(0, ride.speed - 3 * dt);
   }
+}
+
+/**
+ * No backing away from the start, and no driving past the cabin.
+ */
+function keepToRoute(ride) {
   if (ride.routeIndex <= NO_BACKING_INDEX && ride.speed < 0) {
     ride.speed = 0;
   }
@@ -75,9 +102,9 @@ function updateSpeed(ride, dt) {
   }
 }
 
-function isCarefulStretch(z) {
+function isCarefulStretch({ x, z }) {
   const aroundTree = z < -46 && z > -78;
-  const overBridge = z < BRIDGE.z + 15 && z > BRIDGE.z - 8;
+  const overBridge = Math.abs(x - BRIDGE.x) < 6 && z < BRIDGE.z + 15 && z > BRIDGE.z - 8;
   return aroundTree || overBridge;
 }
 
@@ -88,7 +115,7 @@ function moveHorse(ride, dt) {
   const rightZ = -Math.sin(road.heading);
 
   const outOfTown = smoothstep(-41, -47, ride.z);
-  const room = lerp(ROOM_ON_ROAD, ROOM_ON_BRIDGE, insideBridge(ride.z));
+  const room = lerp(ROOM_ON_ROAD, ROOM_ON_BRIDGE, insideBridge(ride.x, ride.z));
   const rightLimit = lerp(ROOM_RIGHT_IN_TOWN, room, outOfTown);
   const leftLimit = -lerp(ROOM_LEFT_IN_TOWN, room, outOfTown);
 
@@ -122,8 +149,7 @@ function strayDistance(metersRight, leftLimit, rightLimit) {
 }
 
 function steer(ride, roadHeading, straying, dt) {
-  const steeringInput = readSteering(ride);
-  ride.steering = lerp(ride.steering, steeringInput, 1 - Math.exp(-dt * 5));
+  const steeringInput = smoothSteering(ride, dt);
 
   // A horse standing still does not turn on the spot
   const moving = clamp(Math.abs(ride.speed) / 1.4, 0, 1);
@@ -140,6 +166,15 @@ function steer(ride, roadHeading, straying, dt) {
 }
 
 /**
+ * Eases the horse into the turn the visitor asks for, and returns what that is.
+ */
+function smoothSteering(ride, dt) {
+  const steeringInput = readSteering(ride);
+  ride.steering = lerp(ride.steering, steeringInput, 1 - Math.exp(-dt * 5));
+  return steeringInput;
+}
+
+/**
  * 1 for left, -1 for right, 0 for neither or both.
  */
 function readSteering(ride) {
@@ -153,7 +188,7 @@ function readSteering(ride) {
  * Ends the ride once the carriage has come to rest at the cabin.
  */
 export function finishAtCabin(ride) {
-  if (isDriving(ride) && ride.routeIndex >= FINISH_INDEX - 1 && ride.speed < 0.2) {
+  if (!ride.ownPath && isDriving(ride) && ride.routeIndex >= FINISH_INDEX - 1 && ride.speed < 0.2) {
     ride.ended = true;
     showEndPanel();
   }

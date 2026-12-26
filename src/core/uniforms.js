@@ -52,6 +52,8 @@ export const uniforms = {
   wet: { value: 1 },
   // Picture of the wheel ruts pressed into the snow.
   track: { value: null },
+  // The same for the open ground beside the road. Empty until someone drives there.
+  openTrack: { value: null },
   // Cube picture of the street for window reflections.
   env: { value: null },
   // xyz position, w brightness.

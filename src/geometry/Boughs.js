@@ -49,6 +49,7 @@ export class Boughs {
     this.matrices = [];
     this.tiles = [];
     this.tints = [];
+    this.trees = []; // { x, z, reach } of every tree, `reach` being its radius at the foot
   }
 
   /**
@@ -89,6 +90,7 @@ export class Boughs {
    */
   tree(x, y, z, height, spread = 0.34, density = 1) {
     const maxRadius = height * spread;
+    this.trees.push({ x, z, reach: maxRadius });
     const count = Math.round((height * 34 + 50) * density);
     const direction = new THREE.Vector3();
     const position = new THREE.Vector3();

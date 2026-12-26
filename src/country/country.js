@@ -12,7 +12,7 @@ import { buildBridgeFences, buildFarFences, buildYardFences } from './railFence.
 import { stainedGlassTexture } from './stainedGlass.js';
 import { plantWoods } from './woods.js';
 
-export { addCountryGround, countryGroundAt, countryTreadHeight } from './ground.js';
+export { addCountryGround, countryGroundAt, countryTreadHeight, hillHeightAt } from './ground.js';
 export { BELFRY, BRIDGE, CABIN, YARD, creekZ } from './places.js';
 
 /**

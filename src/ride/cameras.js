@@ -16,7 +16,7 @@ const prefersCalm = matchMedia('(prefers-reduced-motion:reduce)').matches;
  * Moves the camera: slowly past the shops on the start screen, along with the carriage during the ride,
  * and in front of the cabin at the end.
  */
-export function createCameras({ ride, camera, horse, carriage }) {
+export function createCameras({ ride, camera, horse, carriage, getObstacles }) {
   // Where the chosen view wants the camera to be and to look
   const wantedPosition = new THREE.Vector3();
   const wantedTarget = new THREE.Vector3();
@@ -32,6 +32,9 @@ export function createCameras({ ride, camera, horse, carriage }) {
       followCarriageHeading(dt);
       aimRideView();
       keepClearOfTown();
+      if (ride.ownPath && ride.view !== VIEW.PASSENGER) {
+        keepCarriageInSight();
+      }
     } else {
       aimStartScreen();
     }
@@ -179,7 +182,7 @@ export function createCameras({ ride, camera, horse, carriage }) {
     if (wantedPosition.z > 34) {
       wantedPosition.z = 34;
     }
-    const inBridge = insideBridge(wantedPosition.z);
+    const inBridge = insideBridge(carriage.group.position.x, wantedPosition.z);
     if (inBridge > 0 && isOutsideCarriage) {
       const room = lerp(3.6, 1.75, inBridge);
       const ceiling = lerp(9, BRIDGE.deck + 3.3, inBridge);
@@ -188,6 +191,29 @@ export function createCameras({ ride, camera, horse, carriage }) {
     }
     const lowest = groundHeight(wantedPosition.x, wantedPosition.z) + 0.45;
     wantedPosition.y = Math.max(wantedPosition.y, lowest);
+  }
+
+  /**
+   * Off the road, trees and houses can come between: moves the camera in front of them.
+   */
+  function keepCarriageInSight() {
+    const { isHidden } = getObstacles();
+    const { x, z } = carriage.group.position;
+    const awayX = wantedPosition.x - x;
+    const awayZ = wantedPosition.z - z;
+    const distance = Math.hypot(awayX, awayZ);
+    const steps = Math.ceil(distance / 0.25);
+    // Boughs brushing against the carriage itself do not count
+    for (let i = Math.min(steps, 8); i <= steps; i++) {
+      if (isHidden(x + (awayX * i) / steps, z + (awayZ * i) / steps)) {
+        const share = Math.max(0.3, (i - 2) / steps);
+        wantedPosition.x = x + awayX * share;
+        wantedPosition.z = z + awayZ * share;
+        // Closer by, look down more steeply over the hood
+        wantedPosition.y += (1 - share) * 1.4;
+        return;
+      }
+    }
   }
 
   return { update };

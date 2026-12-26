@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { loadTexture } from '../core/assets.js';
 import { weathered } from '../materials/weathered.js';
 
-// `track` holds the marks left by the hooves and wheels (red channel, 0..1). `weathered` sets it.
+// `track` holds the marks left by the hooves and wheels (red channel, 0..1).
 const DECLARATIONS = /* glsl */ `
 uniform sampler2D cobbleColor;
 uniform sampler2D cobbleNormal;
@@ -43,8 +43,9 @@ float stoneHeight = mix(cobbleHeight, brickHeight, pavement);
 
 // Hoof and wheel marks, and how steep their sides are
 float trackDepth = texture2D(track, vTrackUv).r;
-vec2 texelX = vec2(1. / 1024., 0.);
-vec2 texelZ = vec2(0., 1. / 8192.);
+vec2 texel = 1. / vec2(textureSize(track, 0));
+vec2 texelX = vec2(texel.x, 0.);
+vec2 texelZ = vec2(0., texel.y);
 float trackSlopeX = texture2D(track, vTrackUv + texelX).r - texture2D(track, vTrackUv - texelX).r;
 float trackSlopeZ = texture2D(track, vTrackUv + texelZ).r - texture2D(track, vTrackUv - texelZ).r;
 
@@ -102,12 +103,14 @@ const dataTexture = (path) => ({ value: loadTexture(path, { srgb: false }) });
 
 /**
  * Material for every piece of ground. Its meshes need two extra attributes: `aS` (snow depth in
- * meters, pavement 0..1, town 0..1) and `aT` (position in the track texture).
+ * meters, pavement 0..1, town 0..1) and `aT` (position in the track texture). `track` is the uniform with
+ * that texture.
  */
-export function makeGroundMaterial() {
+export function makeGroundMaterial(track) {
   const material = weathered(new THREE.MeshStandardMaterial({ color: 0xffffff }), {
     macro: 0,
     uniforms: {
+      track,
       cobbleColor: colorTexture('tex/cobblestone_floor_08_d.webp'),
       cobbleNormal: dataTexture('tex/cobblestone_floor_08_n.webp'),
       // Loaded, but the shader does not sample it.

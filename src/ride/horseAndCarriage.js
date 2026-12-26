@@ -11,7 +11,7 @@ const AXLE_DISTANCE = 1.86;
 const HALF_FRONT_TRACK = 0.78;
 const HALF_REAR_TRACK = 0.82;
 const WHEEL_MARK_SPACING = 0.14;
-const WHEEL_MARK_LENGTH = 0.3;
+const WHEEL_MARK_OVERLAP = 0.16;
 
 // Spheres that stand in for horse and carriage where the shaders work out soft shadows from the lamps:
 // [meters ahead of its center, height, radius]
@@ -44,7 +44,7 @@ export function createHorseAndCarriage({ ride, scene, horse, carriage, tracks, r
   }
 
   function moveLegs(dt) {
-    const onBoards = isOnBoards(ride.z);
+    const onBoards = isOnBoards(ride.x, ride.z);
     const landings = horse.pose(ride.strides, ride.speed, ride.steering, ride.time);
     for (const { x, z, leg } of landings) {
       if (!onBoards) {
@@ -134,24 +134,32 @@ export function createHorseAndCarriage({ ride, scene, horse, carriage, tracks, r
  * Returns a function that takes the place of an axle in every frame, and presses the tracks of its two wheels.
  */
 function createAxleTracks(tracks, halfWidth) {
-  // Where the axle last left a mark; null before the first one
+  const pressLeft = createWheelTrack(tracks);
+  const pressRight = createWheelTrack(tracks);
+  return (x, z, heading) => {
+    const [sideX, sideZ] = [Math.cos(heading) * halfWidth, -Math.sin(heading) * halfWidth];
+    pressLeft(x - sideX, z - sideZ);
+    pressRight(x + sideX, z + sideZ);
+  };
+}
+
+/**
+ * Joins the places a wheel passes, so its track has no gaps however sharply the carriage turns.
+ */
+function createWheelTrack(tracks) {
+  // Where the wheel last left a mark; null before the first one
   let lastMark = null;
 
-  return (x, z, heading) => {
+  return (x, z) => {
     const distance = lastMark ? Math.hypot(x - lastMark.x, z - lastMark.z) : Infinity;
     if (distance <= WHEEL_MARK_SPACING) {
       return;
     }
     // A longer jump means the carriage was moved to another stop
-    if (distance < 1 && insideBridge(z) < 0.5) {
-      for (const side of [-halfWidth, halfWidth]) {
-        tracks.addWheelTrack(
-          x + Math.cos(heading) * side,
-          z - Math.sin(heading) * side,
-          heading,
-          WHEEL_MARK_LENGTH,
-        );
-      }
+    if (distance < 1 && insideBridge(x, z) < 0.5) {
+      const heading = Math.atan2(lastMark.x - x, lastMark.z - z);
+      const [middleX, middleZ] = [(x + lastMark.x) / 2, (z + lastMark.z) / 2];
+      tracks.addWheelTrack(middleX, middleZ, heading, distance + WHEEL_MARK_OVERLAP);
     }
     lastMark = { x, z };
   };

@@ -13,6 +13,8 @@ import { keepPlaceOnReload } from './ride/hotReload.js';
 import { createLampLight } from './ride/lampLight.js';
 import { showLoadingProgress, showPreparing, showReady } from './ride/loadingScreen.js';
 import { page } from './ride/page.js';
+import { findObstacles } from './ride/obstacles.js';
+import { createOwnPath } from './ride/ownPath.js';
 import { createPerformers } from './ride/performance.js';
 import { createReflections } from './ride/reflections.js';
 import { createReins } from './ride/reins.js';
@@ -58,14 +60,18 @@ const lampLight = createLampLight({
   streetLamps: town.lamps,
   snowfall: town.snowfall,
 });
-const cameras = createCameras({ ride, camera, horse, carriage });
+// Only those who leave the guided tour need the obstacles, so they are looked for when first asked
+let obstacles = null;
+const getObstacles = () => (obstacles ??= findObstacles({ town, townsfolk }));
+const ownPath = createOwnPath(ride, getObstacles);
+const cameras = createCameras({ ride, camera, horse, carriage, getObstacles });
 const performers = createPerformers({ ride, camera, townsfolk, carriage, tracks });
 const soundscape = createSoundscape({ ride, camera, carriage });
 const finishPass = new FinishPass(renderer, { samples: IS_LITE ? 2 : 4, ao: !IS_LITE });
 const resolution = createResolution({ renderer, finishPass, camera });
 
 function advance(dt) {
-  drive(ride, dt);
+  drive(ride, dt, ownPath);
   horseAndCarriage.update(dt);
   lampLight.carryCarriageLamp();
   finishAtCabin(ride);
@@ -131,6 +137,7 @@ window.ride = {
   route: ROUTE,
   stops: STOPS,
   finishIndex: FINISH_INDEX,
+  getObstacles,
   put: (routeIndex) => placeOnRoute(ride, routeIndex),
   step: frameLoop.step,
   get view() {

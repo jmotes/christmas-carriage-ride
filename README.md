@@ -4,12 +4,15 @@ A 3D horse-and-carriage ride through a snowy 1890s town on Christmas Eve: past t
 
 **Play it:** https://claude.ai/artifact/STDfJft4NooTGWpnFjgdXS
 
+Take the guided tour, which follows the road to the cabin, or go your own way and steer the carriage wherever it fits. You can switch at any time.
+
 | Key   | Action          |
 | ----- | --------------- |
 | W / S | Giddy up / whoa |
 | A / D | Steer           |
 | Space | Bells           |
 | C     | Change view     |
+| G     | Tour / own way  |
 | Drag  | Look around     |
 
 ## Run it locally

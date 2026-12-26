@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { transform } from '../core/math.js';
-import { random } from '../core/random.js';
+import { random, withOwnRandom } from '../core/random.js';
 import { gableGeometry } from '../geometry/shapes.js';
 import { icicles, wall } from './buildingParts.js';
 import { QUARTER_TURN } from './layout.js';
@@ -24,6 +24,14 @@ const SIDE_WINDOWS = [
   [-1.9, -1, 3.55, 5.2],
 ];
 
+// Openings in the back wall, and which of their rooms are lit.
+const BACK_WINDOWS = [
+  { x: -0.28, sill: UPPER_FLOOR_SILL, isLit: true },
+  { x: 0.28, sill: UPPER_FLOOR_SILL, isLit: false },
+  { x: -0.28, sill: GROUND_FLOOR_SILL, isLit: false },
+  { x: 0.2, sill: GROUND_FLOOR_SILL, isLit: true },
+]; // x is a share of the width
+
 /**
  * Makes `house(width, siding, trim, options)`, which returns a function that draws a clapboard
  * house with a porch into a batch. `options.shut` is the color of the shutters, if there are any.
@@ -35,6 +43,7 @@ export const makeHouse = (parts) =>
       const windows = frontWindows(width);
       addWalls(batch, style, windows, parts);
       addFrontWindows(batch, style, windows, parts);
+      withOwnRandom(Math.round(width * 100), () => addBackWall(batch, style, parts));
       addRoof(batch, style);
       addPorch(batch, style, parts);
       parts.chimney(batch, width * 0.3, EAVES_Y + 1.4, -DEPTH / 2, 2.8);
@@ -79,6 +88,25 @@ function addWalls(batch, { width, siding, trim }, windows, { sashWindow }) {
       }
     });
   }
+}
+
+function addBackWall(batch, { width, siding, trim }, { sashWindow }) {
+  const holes = BACK_WINDOWS.map(({ x, sill }) => [
+    x * width - WINDOW_WIDTH / 2,
+    x * width + WINDOW_WIDTH / 2,
+    sill,
+    sill + WINDOW_HEIGHT,
+  ]);
+  batch.within(transform(0, 0, -DEPTH, Math.PI), () => {
+    wall(batch, 'clap', siding, -width / 2, width / 2, 0.4, EAVES_Y, holes);
+    for (const { x, sill, isLit } of BACK_WINDOWS) {
+      sashWindow(batch, x * width, sill, WINDOW_WIDTH, WINDOW_HEIGHT, {
+        trim,
+        cap: WINDOW_CAP.wood,
+        on: isLit ? 1.2 : 0,
+      });
+    }
+  });
 }
 
 function addFrontWindows(batch, { trim, shut }, windows, { sashWindow }) {
