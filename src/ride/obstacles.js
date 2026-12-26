@@ -16,6 +16,7 @@ const ROWS = Math.round((NEAR - FAR) / CELL);
 
 // Where the carriage may not go, whether or not something stands there
 const STREET_END_Z = -44.5; // up to here the curbs keep it on the road
+const TOWN_HALL_STEP_Z = 34.8; // the street ends here on the other side
 const FARTHEST_FROM_ROAD = 40;
 const CREEK_BANK = 6.8;
 const TURN_BACK_Z = ROAD_END_Z + 10;
@@ -113,7 +114,7 @@ function markCircle(cells, x, z, radius) {
 }
 
 /**
- * The pavements, the creek, and the far edges of the world.
+ * The pavements, the town hall, the creek, and the far edges of the world.
  */
 function markForbiddenGround(cells) {
   for (let j = 0; j < ROWS; j++) {
@@ -123,7 +124,8 @@ function markForbiddenGround(cells) {
       const isPavement = z > STREET_END_Z && Math.abs(x) > CURB_X - 0.2;
       const isInCreek = Math.abs(z - creekZ(x)) < CREEK_BANK && !isAtBridge(x);
       const isTooFar = Math.abs(x - roadX(z)) > FARTHEST_FROM_ROAD || z < TURN_BACK_Z;
-      if (isPavement || isInCreek || isTooFar) {
+      const isTownHall = z > TOWN_HALL_STEP_Z;
+      if (isPavement || isTownHall || isInCreek || isTooFar) {
         cells[j * COLUMNS + i] = 1;
       }
     }
