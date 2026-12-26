@@ -83,7 +83,7 @@ function upperWindows({ width, floors }) {
 }
 
 /**
- * Four walls less the back one, and a flat roof with snow on it.
+ * Four walls, and a flat roof with snow on it.
  */
 function addShell(batch, shop, windows) {
   const { width, halfWidth, depth, roofY, wallMaterial, wallColor } = shop;
@@ -102,6 +102,9 @@ function addShell(batch, shop, windows) {
       wall(batch, wallMaterial, wallColor, -depth / 2, depth / 2, 0, roofY + 0.3),
     );
   }
+  batch.within(transform(0, 0, -depth, Math.PI), () =>
+    wall(batch, wallMaterial, wallColor, -halfWidth, halfWidth, 0, roofY + 0.3),
+  );
   batch.box('plank', '#6b6259', width - 0.1, 0.1, depth, 0, roofY - 0.1, -depth / 2);
   batch.snowDrift(width - 0.15, depth - 0.3, 0.32, 0, roofY, -depth / 2 - 0.1);
 }

@@ -48,7 +48,8 @@ export function showReady() {
   isReady = true;
   fillBar(1);
   page.beginButton.disabled = false;
-  page.beginButton.textContent = 'Take the reins';
+  page.beginButton.textContent = 'Take the guided tour';
+  page.roamButton.hidden = false;
   setTimeout(() => page.loadingBar.classList.add('off'), 300);
   page.veil.classList.add('off');
 }

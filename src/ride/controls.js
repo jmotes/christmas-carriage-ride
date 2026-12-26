@@ -1,9 +1,14 @@
 import { Sound } from '../audio/Sound.js';
 import { clamp } from '../core/math.js';
+import { wrapAngle } from './angles.js';
 import { VIEW_NAMES } from './cameras.js';
 import { hideEndPanel, page } from './page.js';
-import { STOPS } from './route.js';
+import { FINISH_INDEX, ROUTE, STOPS } from './route.js';
 import { lookAhead, placeOnRoute } from './state.js';
+
+// To rejoin the tour without a jump, the horse must already be facing down the road
+const MAX_ANGLE_TO_JOIN = 0.5; // radians
+const ROOM_BEFORE_CABIN = 60; // route points
 
 const FADE_TIME = 380; // milliseconds; the fade itself is in styles.css
 
@@ -39,6 +44,16 @@ export function connectControls(ride, stopButtons) {
 
 function connectButtons(ride, stopButtons) {
   page.beginButton.onclick = () => beginRide(ride);
+  page.roamButton.onclick = () => {
+    leaveTour(ride);
+    beginRide(ride);
+  };
+  page.onwardButton.onclick = () => {
+    ride.ended = false;
+    hideEndPanel();
+    leaveTour(ride);
+    page.onwardButton.blur();
+  };
   page.againButton.onclick = () => travelTo(ride, STOPS[0].routeIndex, 1.2);
   page.stayButton.onclick = () => page.endPanel.classList.add('off');
   stopButtons.forEach((button, i) => {
@@ -49,6 +64,10 @@ function connectButtons(ride, stopButtons) {
   });
 
   // Buttons give up focus after a click, so that Space shakes the bells instead of pressing them again
+  page.pathButton.onclick = () => {
+    switchPath(ride);
+    page.pathButton.blur();
+  };
   page.viewButton.onclick = () => {
     showNextView(ride);
     page.viewButton.blur();
@@ -71,6 +90,7 @@ function beginRide(ride) {
   page.foot.classList.remove('off');
   page.pads.classList.add('play');
   page.beginButton.blur();
+  page.roamButton.blur();
   ride.speed = Math.max(ride.speed, 1.2);
   if (!ride.sound) {
     startSound(ride);
@@ -91,15 +111,52 @@ function startSound(ride) {
 /**
  * Fades out, moves the carriage to another point of the route, and fades back in.
  */
-function travelTo(ride, routeIndex, speed) {
+function travelTo(ride, routeIndex, speed, onArrival) {
   page.fade.style.opacity = 1;
   setTimeout(() => {
     ride.ended = false;
     hideEndPanel();
     placeOnRoute(ride, routeIndex);
     ride.speed = speed;
+    onArrival?.();
     page.fade.style.opacity = 0;
   }, FADE_TIME);
+}
+
+function switchPath(ride) {
+  if (ride.ownPath) {
+    joinTour(ride);
+  } else if (!ride.ended) {
+    leaveTour(ride);
+  }
+}
+
+/**
+ * From here on the horse goes wherever the visitor steers.
+ */
+function leaveTour(ride) {
+  ride.ownPath = true;
+  page.pathButton.textContent = 'My own way';
+}
+
+/**
+ * Lets the horse follow the road again, from the nearest place on it.
+ */
+function joinTour(ride) {
+  const followRoad = () => {
+    ride.ownPath = false;
+    page.pathButton.textContent = 'Guided tour';
+  };
+  const { x, z, heading } = ROUTE[ride.routeIndex];
+  const isOnCourse =
+    Math.hypot(ride.x - x, ride.z - z) < 0.9 &&
+    Math.abs(wrapAngle(ride.heading - heading)) < MAX_ANGLE_TO_JOIN &&
+    ride.routeIndex < FINISH_INDEX;
+  if (isOnCourse) {
+    followRoad();
+  } else {
+    travelTo(ride, Math.min(ride.routeIndex, FINISH_INDEX - ROOM_BEFORE_CABIN), 1.2, followRoad);
+  }
 }
 
 function showNextView(ride) {
@@ -142,6 +199,8 @@ function pressShortcut(ride, event) {
   if (event.code === 'Space' && !event.target.closest?.('button')) {
     ride.sound?.harnessBells.shake();
     event.preventDefault();
+  } else if (event.code === 'KeyG') {
+    switchPath(ride);
   } else if (event.code === 'KeyC') {
     showNextView(ride);
   } else if (event.code === 'KeyM') {

@@ -20,7 +20,8 @@ import { addCurbs, addRoadGarlands, addTelegraph } from './street.js';
 import { addTownHall } from './townHall.js';
 
 export { groundAt, groundHeight } from './ground.js';
-export { CHOIR } from './layout.js';
+export { fieldHeightAt } from './groundMesh.js';
+export { CHOIR, CURB_X, ROAD_STRIP_HALF_WIDTH } from './layout.js';
 
 /**
  * Builds the town and the country beyond it. The order matters: everything draws from the same
@@ -67,7 +68,8 @@ export async function buildTown(scene) {
   const groundStretches = ground.filter((mesh) => mesh.userData.z1 !== undefined);
 
   const cull = makeCull([...buildings, ...boughs, ...groundStretches], models);
-  return { lamps: kit.lamps, snowfall, town, ground, models, boughs, woods, cull };
+  const { trees } = kit.greenery;
+  return { lamps: kit.lamps, snowfall, town, ground, models, boughs, woods, trees, cull };
 }
 
 /**

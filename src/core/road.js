@@ -26,3 +26,16 @@ export const ROAD_END_Z = -276;
  * The strip of ground covered by the wheel-track picture: it starts at z = `top` and runs `len` meters along -z.
  */
 export const TRACK_MAP = { top: 40, len: 40 - ROAD_END_Z, wide: 20 };
+
+/**
+ * The open ground beside the road whose tracks fit in a second texture, seen straight from above.
+ */
+export const OPEN_TRACK_MAP = { left: -48, wide: 112, top: -40, len: 240 };
+
+/**
+ * Where a place lies in the texture of tracks on open ground.
+ */
+export const openTrackUv = (x, z) => [
+  (x - OPEN_TRACK_MAP.left) / OPEN_TRACK_MAP.wide,
+  (OPEN_TRACK_MAP.top - z) / OPEN_TRACK_MAP.len,
+];

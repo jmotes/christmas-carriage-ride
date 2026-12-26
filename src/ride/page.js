@@ -10,10 +10,12 @@ export const page = {
 
   startPanel: element('start'),
   beginButton: element('go'),
+  roamButton: element('roam'),
   loadingBar: element('bar'),
   loadingFill: element('bar').firstElementChild,
 
   tools: element('tools'),
+  pathButton: element('path'),
   viewButton: element('view'),
   soundButton: element('snd'),
 
@@ -29,6 +31,7 @@ export const page = {
 
   endPanel: element('end'),
   againButton: element('again'),
+  onwardButton: element('onward'),
   stayButton: element('stay'),
 
   creditsButtons: document.querySelectorAll('.credit'),

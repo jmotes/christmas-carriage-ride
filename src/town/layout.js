@@ -11,6 +11,11 @@ export const SHOPFRONT_X = 9.2;
 export const CURB_X = 4.55;
 
 /**
+ * How far the finely shaped strip of ground reaches to either side of the road.
+ */
+export const ROAD_STRIP_HALF_WIDTH = 9.45;
+
+/**
  * The Christmas tree in the middle of the square.
  */
 export const GREAT_TREE = { x: 0, z: -64, height: 14.5 };

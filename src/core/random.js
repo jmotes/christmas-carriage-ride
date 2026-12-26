@@ -21,6 +21,16 @@ export const random = (minOrMax = 1, max) => {
 };
 
 /**
+ * Runs `build` with a sequence of its own, so that everything built after it stays the way it was.
+ */
+export function withOwnRandom(ownSeed, build) {
+  const seedBefore = seed;
+  seed = ownSeed;
+  build();
+  seed = seedBefore;
+}
+
+/**
  * One item of a list, chosen with `random`.
  */
 export const pick = (list) => list[Math.floor(random(list.length))];

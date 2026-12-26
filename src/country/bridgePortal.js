@@ -14,7 +14,7 @@ const TRIM = '#e6e0d2';
 const SIGN_ROW = 22; // "Walk your horses" in the town's sheet of signs
 
 // the arched opening
-const OPENING_HALF_WIDTH = 2.08;
+const OPENING_HALF_WIDTH = 2.3;
 const SPRING_LINE = 2.75; // where the straight sides end
 const ARCH_RISE = 0.95;
 
@@ -104,7 +104,7 @@ function addSignAndGreenery(kit, portal) {
 function addAbutment(portal) {
   portal.box('rubble', '#fff', 6, 2.7, 1.8, 0, -2.75, -1.1);
   for (const side of [-1, 1]) {
-    portal.within(transform(side * 2.95, -2.75, -0.6, side * -0.7), (wingWall) => {
+    portal.within(transform(side * 2.95, -2.75, -0.6, side * 0.7), (wingWall) => {
       wingWall.box('rubble', '#fff', 0.6, 2.95, 3.4, 0, 0, 1.4);
       wingWall.box('stone', DRESSED_STONE, 0.74, 0.1, 3.5, 0, 2.95, 1.4);
       wingWall.snowDrift(0.72, 3.45, 0.2, 0, 3.04, 1.4);

@@ -23,7 +23,7 @@ export function createHoofbeats(ride, horse) {
     const isForeleg = leg < 2;
     const volume = 0.85 * (0.13 + 0.07 * trot) * (isForeleg ? 1 : 0.8);
     const hardness = lerp(0.35, 1, smoothstep(-84, -70, ride.z));
-    sound.hooves.step(volume, isOnBoards(ride.z), leg, wait, hardness);
+    sound.hooves.step(volume, isOnBoards(ride.x, ride.z), leg, wait, hardness);
     if (isForeleg || trot < 0.5) {
       sound.harnessBells.jingle(isForeleg ? 0.4 : 0.2, wait);
     }

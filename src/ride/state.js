@@ -31,6 +31,7 @@ export function createRide() {
     // Progress
     playing: false, // the visitor has taken the reins
     ended: false, // the carriage has reached the cabin
+    ownPath: false, // the visitor drives wherever they like instead of along the route
 
     // Controls being held, by name: faster, slower, left, right
     keysHeld: {},
