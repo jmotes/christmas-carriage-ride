@@ -67,7 +67,7 @@ function updateSpeed(ride, dt) {
     ride.speed = 0;
   }
 
-  // Pull up gently in the yard of the cabin
+  // Pull up gently in front of the cabin
   const distanceLeft = (FINISH_INDEX - ride.routeIndex) * ROUTE_SPACING;
   ride.speed = Math.min(ride.speed, Math.max(0, distanceLeft * 0.8 + 0.12));
   if (ride.routeIndex >= FINISH_INDEX) {

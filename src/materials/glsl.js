@@ -46,7 +46,8 @@ vec2 roadOffset(float z) {
   float along = -z;
   float x = 5.0 * smoothstep(74.0, 98.0, along)
     + 11.0 * smoothstep(104.0, 134.0, along)
-    - 20.0 * smoothstep(160.0, 200.0, along);
+    - 20.0 * smoothstep(160.0, 200.0, along)
+    + 20.0 * smoothstep(216.0, 268.0, along);
   float y = 1.2 * smoothstep(108.0, 134.0, along) + 1.3 * smoothstep(162.0, 196.0, along);
   return vec2(x, y);
 }

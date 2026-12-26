@@ -42,6 +42,7 @@ function addPathLantern(kit, [cabinX, cabinZ, turn]) {
 
 // --- The cabin's own Christmas tree ---
 
+const TREE_SPOT = [6.9, 0.2]; // in the cabin's frame: beside it, clear of the road
 const TREE_HEIGHT = 5.2;
 const TREE_SPREAD = 0.34; // radius at the foot as a share of the height
 const TREE_LIGHTS = 150;
@@ -68,7 +69,7 @@ function addTreeLight(kit, x, y, z, index) {
 }
 
 function addChristmasTree(kit) {
-  const [x, z] = toWorldXZ(CABIN, 6.6, 4.2);
+  const [x, z] = toWorldXZ(CABIN, ...TREE_SPOT);
   const y = snowHeightAt(x, z);
   kit.greenery.tree(x, y, z, TREE_HEIGHT, TREE_SPREAD, 2.2);
   for (let i = 0; i < TREE_LIGHTS; i++) {

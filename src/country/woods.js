@@ -1,6 +1,6 @@
 import { lerp } from '../core/math.js';
 import { random } from '../core/random.js';
-import { roadX } from '../core/road.js';
+import { ROAD_END_Z, roadX } from '../core/road.js';
 import { snowHeightAt } from './ground.js';
 import { BRIDGE, CABIN, YARD, creekZ, distanceToSegment } from './places.js';
 
@@ -15,6 +15,7 @@ const STANDS = [
   [56, -156, -240, 13, 40, 10, 18, 0.42],
   [30, -228, -244, 0, 30, 10, 15, 0.5],
   [26, -240, -266, 0, 40, 13, 19, 0.42],
+  [26, -262, -292, 0, 36, 13, 19, 0.42],
   [22, -110, -150, 26, 62, 11, 17, 0.3],
 ];
 const TRIES_PER_TREE = 14;
@@ -30,7 +31,7 @@ const CABIN_VIEWS = [
 
 const isOnRoad = (x, z, radius) => {
   const roadDistance = Math.abs(x - roadX(z));
-  const isBeforeRoadEnd = z > -226;
+  const isBeforeRoadEnd = z > ROAD_END_Z + 2;
   const isBeforeBridge = z > -138;
   return (
     (isBeforeRoadEnd && roadDistance < 3.7 + radius * 0.75) ||

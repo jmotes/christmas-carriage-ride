@@ -7,8 +7,8 @@ import { DARK_RED } from './colors.js';
 import { buildCoveredBridge } from './coveredBridge.js';
 import { buildCreek } from './creek.js';
 import { buildHardwoods } from './hardwoods.js';
-import { buildLanternPosts } from './lanternPosts.js';
-import { buildBridgeFences, buildYardFences } from './railFence.js';
+import { buildFarLanternPosts, buildLanternPosts } from './lanternPosts.js';
+import { buildBridgeFences, buildFarFences, buildYardFences } from './railFence.js';
 import { stainedGlassTexture } from './stainedGlass.js';
 import { plantWoods } from './woods.js';
 
@@ -40,5 +40,7 @@ export function buildCountry(kit) {
   buildYardFences(kit);
   buildCabin(kit);
   buildCabinYard(kit);
+  buildFarFences(kit);
+  buildFarLanternPosts(kit);
   return plantWoods(kit);
 }

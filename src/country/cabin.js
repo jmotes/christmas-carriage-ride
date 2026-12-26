@@ -43,6 +43,14 @@ const GABLE_WINDOW_TRIM = [
   [0, 0.5, 0.04, 0.9],
 ];
 
+// The chimney from the ground up: how far each step stands out from the wall and how wide it is
+const CHIMNEY_STEPS = [
+  { fromY: -0.3, toY: 2.95, out: 1.2, wide: 2 },
+  { fromY: 2.95, toY: 3.3, out: 1.1, wide: 1.55 },
+  { fromY: 3.3, toY: 7.2, out: 0.95, wide: 1.1 },
+];
+const CHIMNEY_INSET = 0.05; // how far it reaches into the wall
+
 // --- Walls ---
 
 /**
@@ -186,20 +194,28 @@ function addMainRoof(kit, cabin) {
 }
 
 /**
- * The fieldstone chimney on the left end, with smoke from the fire below.
+ * The fieldstone chimney, flat against the middle of the left end, with smoke from the fire below.
+ * It steps in twice on its way up and passes through the edge of the roof.
  */
 function addStoneChimney(kit, cabin) {
-  cabin.within(transform(-HALF_WIDTH - 0.55, 0, -HALF_DEPTH - 0.1), (chimney) => {
-    const stack = [
-      [[0, -0.3, 0], 1.25],
-      [[0, 1.9, 0], 1.2],
-      [[0, 2.7, 0], 0.78],
-      [[0, 7.2, 0], 0.7],
-    ];
-    chimney.loft('rubble', '#fff', stack, 4);
-    chimney.box('stone', DRESSED_STONE, 1.35, 0.14, 1.35, 0, 7.18, 0, 0.785);
-    chimney.snowDrift(1.3, 1.3, 0.24, 0, 7.3, 0);
-    const { x, y, z } = chimney.toWorld(0, 7.6, 0);
+  cabin.within(transform(-HALF_WIDTH, 0, -HALF_DEPTH), (chimney) => {
+    for (const { fromY, toY, out, wide } of CHIMNEY_STEPS) {
+      const depth = out + CHIMNEY_INSET;
+      const x = CHIMNEY_INSET - depth / 2;
+      chimney.box('rubble', '#fff', depth, toY - fromY, wide, x, fromY, 0);
+    }
+    CHIMNEY_STEPS.slice(0, -1).forEach((step, i) => {
+      const ledge = (step.wide - CHIMNEY_STEPS[i + 1].wide) / 2;
+      for (const side of [-1, 1]) {
+        const z = side * (step.wide / 2 - ledge / 2);
+        chimney.snowDrift(step.out, ledge + 0.06, 0.12, -step.out / 2, step.toY - 0.01, z);
+      }
+    });
+    const { toY: top, out, wide } = CHIMNEY_STEPS.at(-1);
+    const middleX = -out / 2;
+    chimney.box('stone', DRESSED_STONE, out + 0.3, 0.14, wide + 0.26, middleX, top - 0.02, 0);
+    chimney.snowDrift(out + 0.24, wide + 0.2, 0.2, middleX, top + 0.11, 0);
+    const { x, y, z } = chimney.toWorld(middleX, top + 0.4, 0);
     kit.smokeSources.push({ x, y, z, k: 1.25 });
   });
 }

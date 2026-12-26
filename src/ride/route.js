@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { roadX } from '../core/road.js';
+import { ROAD_END_Z, roadX } from '../core/road.js';
 import { YARD } from '../country/country.js';
 
 /**
@@ -14,23 +14,15 @@ const TOWN_POINTS = [
   [-1.7, -50.5], [-5, -56.4], [-7.4, -62], [-7.2, -67.4], [-4.4, -72.2], [-1, -76.6],
 ];
 
-// Into the yard of the cabin: [x, z]
-const YARD_POINTS = [
-  [-4.1, -209],
-  [-4.2, -213],
-  [-4.6, -217],
-  [-5.4, -220],
-];
-
 /**
- * The middle of the way from town to cabin: evenly spaced points, each with the heading of the road there.
+ * The middle of the way from town to the cabin and on into the woods: evenly spaced points, each with the heading of the road there.
  *
  * A place along the ride is an index into this list. Heading 0 looks down Main Street, toward negative z.
  */
 export const ROUTE = buildRoute();
 
 /**
- * The point where the ride ends, in the yard of the cabin.
+ * The point where the ride ends, in front of the cabin.
  */
 export const FINISH_INDEX = nearestRouteIndex(YARD.x, YARD.z);
 
@@ -68,11 +60,11 @@ function routeIndexOnRoad(z) {
 
 function buildRoute() {
   const countryPoints = [];
-  for (let z = -82; z >= -204; z -= 5) {
+  for (let z = -82; z >= ROAD_END_Z; z -= 5) {
     countryPoints.push([roadX(z), z]);
   }
   const curve = new THREE.CatmullRomCurve3(
-    [...TOWN_POINTS, ...countryPoints, ...YARD_POINTS].map(([x, z]) => new THREE.Vector3(x, 0, z)),
+    [...TOWN_POINTS, ...countryPoints].map(([x, z]) => new THREE.Vector3(x, 0, z)),
     false,
     'centripetal',
   );
