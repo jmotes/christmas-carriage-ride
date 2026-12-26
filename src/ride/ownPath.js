@@ -91,16 +91,15 @@ export function createOwnPath(ride, getObstacles) {
    * The carriage swings in behind the horse, or leads the way when backing up.
    */
   function followHorse(dt) {
-    let angle = wrapAngle(ride.heading - ride.carriageHeading);
+    const angleBefore = wrapAngle(ride.heading - ride.carriageHeading);
     if (ride.speed < 0) {
       // Horse and carriage straighten out, or they would fold up
-      const straighten = angle * Math.min(1, dt * 1.6);
-      ride.heading -= straighten;
+      ride.heading -= angleBefore * Math.min(1, dt * 1.6);
       ride.carriageHeading += ride.steering * ride.speed * 0.3 * dt;
-      angle = wrapAngle(ride.heading - ride.carriageHeading);
     } else {
-      ride.carriageHeading += (ride.speed / BODY_LENGTH) * Math.sin(angle) * dt;
+      ride.carriageHeading += (ride.speed / BODY_LENGTH) * Math.sin(angleBefore) * dt;
     }
+    const angle = wrapAngle(ride.heading - ride.carriageHeading);
     ride.heading = ride.carriageHeading + clamp(angle, -SHARPEST_ANGLE, SHARPEST_ANGLE);
   }
 
